@@ -59,15 +59,15 @@ class HistoriaClinicaService
 
         $adendas = DB::table('ADENDA as a')->join('EMPLEADO as e', 'e.COD_EMP', '=', 'a.COD_EMP')
             ->whereIn('a.COD_CNS', $consultas->pluck('COD_CNS'))
-            ->orderBy('a.FEC_ADE')
+            ->orderByDesc('a.FEC_ADE')
             ->get(['a.*', 'e.TIT_EMP', 'e.NOM_EMP', 'e.APE_EMP'])
             ->groupBy('COD_CNS');
 
         return [
             'paciente'     => $pac,
             'historia'     => $his,
-            'antecedentes' => DB::table('ANTECEDENTE')->where('COD_HIS', $codHis)->orderBy('TIP_ANT')->get(),
-            'alergias'     => DB::table('ALERGIA')->where('COD_HIS', $codHis)->get(),
+            'antecedentes' => DB::table('ANTECEDENTE')->where('COD_HIS', $codHis)->orderByDesc('id')->get(),
+            'alergias'     => DB::table('ALERGIA')->where('COD_HIS', $codHis)->orderByDesc('id')->get(),
             'consultas'    => $consultas,
             'adendas'      => $adendas,
             'notas'        => DB::table('NOTA_EVOLUCION as n')->join('EMPLEADO as e', 'e.COD_EMP', '=', 'n.COD_EMP')

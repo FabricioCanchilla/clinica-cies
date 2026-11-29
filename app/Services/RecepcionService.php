@@ -39,7 +39,7 @@ class RecepcionService
                   ->orWhere('p.COD_PAC', $q)
                   ->orWhere(DB::raw("CONCAT(p.NOM_PAC, ' ', p.APE_PAC)"), 'like', '%' . $q . '%');
             })
-            ->orderBy('p.COD_PAC')
+            ->orderByDesc('p.id')
             ->limit(30)
             ->get(['p.*', 'u.USR_USR', 'u.EST_USR']);
     }
@@ -109,7 +109,7 @@ class RecepcionService
             ->join('CONSULTORIO as k', 'k.COD_CON', '=', 'c.COD_CON')
             ->where('c.FEC_CIT', $dia->toDateString())
             ->whereNotIn('c.EST_CIT', ['Expirada'])
-            ->orderBy('c.HOR_CIT')
+            ->orderByDesc('c.HOR_CIT')->orderByDesc('c.id')
             ->get(['c.COD_CIT', 'c.HOR_CIT', 'c.EST_CIT', 'c.MOT_CIT', 'c.COD_PAC', 'c.COD_EMP',
                    'p.NOM_PAC', 'p.APE_PAC', 'p.CI_PAC',
                    'e.TIT_EMP', 'e.NOM_EMP', 'e.APE_EMP', 's.NOM_SRV', 'k.NOM_CON'])

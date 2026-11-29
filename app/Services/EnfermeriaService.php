@@ -46,7 +46,7 @@ class EnfermeriaService
             ->join('SALA as s', 's.COD_SAL', '=', 'c.COD_SAL')
             ->join('EMPLEADO as e', 'e.COD_EMP', '=', 'i.COD_EMP')
             ->where('i.EST_INT', 'Internado')
-            ->orderBy('s.NOM_SAL')->orderBy('c.NRO_CAM')
+            ->orderByDesc('i.FECING_INT')
             ->get(['i.*', 'p.NOM_PAC', 'p.APE_PAC', 'p.CI_PAC', 'c.NRO_CAM', 's.NOM_SAL', 'e.TIT_EMP', 'e.APE_EMP'])
             ->each(function ($i) use ($ventana) {
                 $i->PENDIENTES = DB::table('DOSIS')->where('COD_INT', $i->COD_INT)->where('EST_DOS', 'Programada')
@@ -113,7 +113,7 @@ class EnfermeriaService
                                 ->where('d.COD_INT', $int->COD_INT)
                                 ->where(fn ($w) => $w->where('d.EST_DOS', '!=', 'Programada')
                                     ->orWhere('d.FECPRG_DOS', '<=', now()->addHours(24)))
-                                ->orderBy('d.FECPRG_DOS')->limit(80)
+                                ->orderByDesc('d.FECPRG_DOS')->limit(80)
                                 ->get(['d.*', 'm.DES_MED', 'm.COD_MED', 'v.DES_VIA', 'v.COD_VIA', 'e.NOM_EMP', 'e.APE_EMP', 'inc.MOT_INC']),
             'notas'        => DB::table('NOTA_ENFERMERIA as n')->join('EMPLEADO as e', 'e.COD_EMP', '=', 'n.COD_EMP')
                                 ->where('n.COD_INT', $int->COD_INT)->orderByDesc('n.FEC_NEN')->limit(30)

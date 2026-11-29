@@ -36,7 +36,7 @@ class EmpleadoController extends Controller
                 });
             })
             ->when($cargo !== '', fn ($q) => $q->where('EMPLEADO.COD_CAR', $cargo))
-            ->orderBy('EMPLEADO.COD_EMP')
+            ->orderByDesc('EMPLEADO.id')
             ->get();
 
         $cargos = DB::table('CARGO')->orderBy('DES_CAR')->get();

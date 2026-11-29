@@ -166,6 +166,6 @@ class VentaFarmaciaService
     /** Consumos de farmacia cargados a una internación (para la cuenta del hospitalizado). */
     public function consumosInternacion(string $codInt)
     {
-        return DB::table('VENTA')->where('COD_INT', $codInt)->where('EST_VEN', 'Emitida')->orderBy('FEC_VEN')->get();
+        return DB::table('VENTA')->where('COD_INT', $codInt)->where('EST_VEN', 'Emitida')->orderByDesc('FEC_VEN')->get();
     }
 }

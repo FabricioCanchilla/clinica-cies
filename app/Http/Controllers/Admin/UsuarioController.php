@@ -39,7 +39,7 @@ class UsuarioController extends Controller
                       ->orWhere('PACIENTE.APE_PAC', 'like', "%{$buscar}%");
                 });
             })
-            ->orderBy('USUARIO.id')
+            ->orderByDesc('USUARIO.id')
             ->get();
 
         return view('admin.usuarios.index', compact('usuarios', 'buscar'));

@@ -24,7 +24,7 @@ class DashboardController extends Controller
             ->join('CONSULTORIO as k', 'k.COD_CON', '=', 'c.COD_CON')
             ->where('c.COD_EMP', $codEmp)
             ->whereBetween('c.FEC_CIT', [$desde, $hasta])
-            ->orderBy('c.FEC_CIT')->orderBy('c.HOR_CIT')
+            ->orderByDesc('c.FEC_CIT')->orderByDesc('c.HOR_CIT')
             ->get(['c.COD_CIT', 'c.FEC_CIT', 'c.HOR_CIT', 'c.EST_CIT', 'c.MOT_CIT',
                    'p.NOM_PAC', 'p.APE_PAC', 'p.CI_PAC', 's.NOM_SRV', 'k.NOM_CON'])
             ->map(fn ($c) => [

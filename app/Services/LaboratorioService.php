@@ -67,8 +67,8 @@ class LaboratorioService
             ->when($prioridad !== '', fn ($q) => $q->where('o.PRI_ORD', $prioridad))
             ->orderByRaw("o.EST_ORD IN ('Listo','Cancelado')")
             ->orderByRaw("o.PRI_ORD = 'Urgente' DESC")
-            ->orderBy('o.FEC_ORD')
-            ->orderBy('o.COD_ORD')
+            ->orderByDesc('o.FEC_ORD')
+            ->orderByDesc('o.COD_ORD')
             ->get();
     }
 

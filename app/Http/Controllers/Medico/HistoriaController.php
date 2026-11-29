@@ -43,7 +43,7 @@ class HistoriaController extends Controller
             $pacientes = DB::table('PACIENTE as p')
                 ->where(fn ($w) => $w->where('p.CI_PAC', $q)->orWhere('p.COD_PAC', $q)
                     ->orWhere(DB::raw("CONCAT(p.NOM_PAC, ' ', p.APE_PAC)"), 'like', "%{$q}%"))
-                ->orderBy('p.APE_PAC')->limit(25)
+                ->orderByDesc('p.id')->limit(25)
                 ->get(['p.COD_PAC', 'p.CI_PAC', 'p.NOM_PAC', 'p.APE_PAC', 'p.FECNAC_PAC'])
                 ->each(fn ($p) => $p->TRATANTE = $this->historias->medicoTratante($codEmp, $p->COD_PAC));
         }

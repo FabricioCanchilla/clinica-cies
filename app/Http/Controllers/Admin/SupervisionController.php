@@ -33,7 +33,7 @@ class SupervisionController extends Controller
             $q->where('c.COD_EMP', $medico);
         }
 
-        $citas = (clone $q)->orderByDesc('c.FEC_CIT')->orderBy('c.HOR_CIT')->limit(300)
+        $citas = (clone $q)->orderByDesc('c.FEC_CIT')->orderByDesc('c.HOR_CIT')->limit(300)
             ->get(['c.COD_CIT', 'c.FEC_CIT', 'c.HOR_CIT', 'c.EST_CIT', 'c.MOT_CIT',
                    'p.COD_PAC', 'p.NOM_PAC', 'p.APE_PAC', 'e.TIT_EMP', 'e.NOM_EMP', 'e.APE_EMP', 's.NOM_SRV']);
         $porEstado = (clone $q)->groupBy('c.EST_CIT')->selectRaw('c.EST_CIT AS est, COUNT(*) AS total')->pluck('total', 'est');

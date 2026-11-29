@@ -75,8 +75,8 @@ class FarmaciaService
             ->groupBy('r.COD_REC', 'r.FEC_REC', 'r.EST_REC',
                 'p.NOM_PAC', 'p.APE_PAC', 'p.CI_PAC', 'e.NOM_EMP', 'e.APE_EMP')
             ->orderByRaw("r.EST_REC = 'Activa' DESC")
-            ->orderBy('r.FEC_REC')
-            ->orderBy('r.COD_REC')
+            ->orderByDesc('r.FEC_REC')
+            ->orderByDesc('r.COD_REC')
             ->get();
     }
 

@@ -60,7 +60,7 @@ class OrdenPagoController extends Controller
 
         $o->PAGOS = DB::table('PAGO as pg')->join('METODO_PAGO as m', 'm.COD_MET', '=', 'pg.COD_MET')
             ->where('pg.COD_CIT', $codCit)->where('pg.EST_PAG', 'Confirmado')
-            ->orderBy('pg.FEC_PAG')->get(['pg.COD_PAG', 'pg.FEC_PAG', 'pg.MON_PAG', 'pg.TIP_PAG', 'm.DES_MET']);
+            ->orderByDesc('pg.FEC_PAG')->get(['pg.COD_PAG', 'pg.FEC_PAG', 'pg.MON_PAG', 'pg.TIP_PAG', 'm.DES_MET']);
         $o->PAGADO = round((float) $o->PAGOS->sum('MON_PAG'), 2);
         $o->SALDO = max(0, round((float) $o->PRE_SRV - $o->PAGADO, 2));
         $o->NRO = 'OP-' . $codCit;

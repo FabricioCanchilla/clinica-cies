@@ -30,7 +30,7 @@ class PacienteController extends Controller
                       ->orWhere('COD_PAC', 'like', "%{$buscar}%");
                 });
             })
-            ->orderBy('COD_PAC')
+            ->orderByDesc('id')
             ->simplePaginate(15)
             ->withQueryString();
 
