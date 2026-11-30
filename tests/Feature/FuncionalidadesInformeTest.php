@@ -371,6 +371,7 @@ class FuncionalidadesInformeTest extends TestCase
             $this->actingAs($dueno)->get(route('resultados.archivo', $res->COD_RES))->assertOk();
         }
         if ($otro) {
+            $otro->CAMCON_USR = 0;   // sin cambio de clave pendiente, para probar el permiso y no la redirección
             $this->actingAs($otro)->get(route('resultados.archivo', $res->COD_RES))->assertForbidden();
         }
     }
