@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use App\Services\RecomendadorCamasService;
 use App\Support\ModeloCamas as M;
+use Carbon\Carbon;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -78,5 +80,35 @@ class ModeloCamasTest extends TestCase
         $sim = M::simular(self::P, self::B, 500, 12, 1);
         $this->assertEqualsWithDelta([0.2147, 0.4818, 0.3035], $sim['frecuencias'], 1e-4);
         $this->assertEqualsWithDelta([0.356, 0.644, 0.0], $sim['gana'], 1e-9);
+    }
+
+    public function test_restricciones_de_sala_y_presupuesto(): void
+    {
+        $this->assertSame([0, 1, 2], M::viables([10, 12, 15], 15, 2300, null));
+        $this->assertSame([0, 1], M::viables([10, 12, 15], 14, 2300, null));
+        $this->assertSame([0], M::viables([10, 12, 15], 15, 2300, 25000));
+        $this->assertSame([], M::viables([10, 12, 15], 15, 2300, 1000));
+    }
+
+    public function test_punto_de_equilibrio_entre_10_y_12_camas(): void
+    {
+        $this->assertEqualsWithDelta(4600 / 18544, M::puntoEquilibrio(self::B, 0, 1), 1e-12);
+        $this->assertNull(M::puntoEquilibrio(self::B, 1, 0));
+    }
+
+    public function test_anio_de_ejemplo_es_el_primer_escenario(): void
+    {
+        $sim = M::simular(self::P, self::B, 500, 12, 1);
+        $this->assertCount(12, $sim['ejemplo']);
+        $this->assertSame($sim['ejemplo'], M::simular(self::P, self::B, 1, 12, 1)['ejemplo']);
+        $this->assertSame([0.0, 0.0, 1.0], array_map('floatval', M::simular(self::P, self::B, 500, 12, 1, 2026, [2])['gana']));
+    }
+
+    public function test_fecha_de_corte(): void
+    {
+        $corte = fn (?string $c, string $hoy) => RecomendadorCamasService::fechaCorte($c, Carbon::parse($hoy))->format('Y-m-d');
+        $this->assertSame('2026-11-29', $corte('2026-11', '2026-11-29'));
+        $this->assertSame('2026-11-30', $corte('2026-11', '2027-02-15'));
+        $this->assertSame('2027-02-15', $corte('', '2027-02-15'));
     }
 }

@@ -43,7 +43,20 @@
     .pc-param input, .pc-param select { width: 100%; padding: 9px 10px; margin-bottom: 14px; border: 1px solid var(--borde-input); border-radius: 8px; font-size: 14px; background: var(--bg); }
     .pc-matriz input { width: 100%; padding: 7px 8px; border: 1px solid var(--borde-input); border-radius: 6px; font-size: 13px; text-align: right; }
     .pc-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; }
-    @media (max-width: 900px) { .pc-dos, .pc-tres { grid-template-columns: 1fr; } }
+    .pc-arbol { display: grid; grid-template-columns: 170px 1fr; align-items: center; }
+    .pc-raiz { border: 2px solid var(--titulo); border-radius: 10px; padding: 14px; text-align: center; font-weight: 700; color: var(--titulo); position: relative; margin-right: 22px; font-size: 14px; }
+    .pc-raiz::after { content: ''; position: absolute; left: 100%; top: 50%; width: 22px; border-top: 2px solid var(--borde-input); }
+    .pc-ramas { border-left: 2px solid var(--borde-input); }
+    .pc-rama { display: grid; grid-template-columns: 190px 1fr; align-items: center; position: relative; padding: 8px 0 8px 22px; }
+    .pc-rama::before { content: ''; position: absolute; left: 0; top: 50%; width: 22px; border-top: 2px solid var(--borde-input); }
+    .pc-opcion { border: 2px solid var(--borde-input); border-radius: 10px; padding: 10px; text-align: center; font-weight: 700; }
+    .pc-opcion small { display: block; font-weight: 500; color: var(--suave); }
+    .pc-rama ul { list-style: none; margin: 0 0 0 18px; padding: 0 0 0 14px; border-left: 2px solid var(--borde-input); }
+    .pc-rama li { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 4px 0; max-width: 430px; }
+    .pc-rama li i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+    .pc-rama.elegida .pc-opcion { border-color: var(--cies); background: var(--cies-bg); }
+    .pc-rama.elegida::before { border-color: var(--cies); border-top-width: 4px; }
+    @media (max-width: 900px) { .pc-dos, .pc-tres, .pc-arbol, .pc-rama { grid-template-columns: 1fr; } }
 </style>
 @endpush
 
@@ -57,6 +70,8 @@
     $claseNivel = ['pc-baja', 'pc-media', 'pc-alta'];
     $largo = $r['ve']['π (largo plazo)'];
     $sug = $r['recLargo'];
+    $viables = $r['viables'];
+    $matriz = $r['P'];
     $corto = $r['recCorto'];
     $actual = $caps[0];
     $mesesPico = $r['e0'] === 2 ? $r['retorno'][2] : $r['primerPaso'][$r['e0']][2];
@@ -101,7 +116,7 @@
         </div>
     </div>
     <div class="card">
-        <div class="lbl">Ocupación de este mes</div>
+        <div class="lbl">Ocupación de {{ $r['mesActual'] }}</div>
         <div class="num">{{ $r['historial']['actual'] ? number_format($r['historial']['actual']['ocupacion'], 0) . ' %' : '—' }}</div>
         <div class="lbl">Demanda <strong>{{ strtolower($nivel[$r['e0']]) }}</strong>{{ $param['inicio'] !== 'auto' ? ' (indicada en los ajustes)' : '' }}</div>
     </div>
@@ -167,6 +182,58 @@
             Después de un mes de demanda alta, otro similar se repite cada {{ number_format($r['retorno'][2], 1) }} meses en promedio.</p>
     </div>
 
+    {{-- De un mes al siguiente (estados) --}}
+    <div class="card pc-bloque">
+        <h2><i class="fas fa-right-left"></i>¿Cómo cambia la demanda de un mes al siguiente?</h2>
+        <p class="pc-texto">Según el historial, esto es lo que suele pasar después de cada tipo de mes.</p>
+        <div class="tabla"><table class="pc-tabla">
+            <thead><tr><th>Si un mes es de demanda</th><th class="c">El siguiente es baja</th><th class="c">media</th><th class="c">alta</th><th class="c">Suele durar</th></tr></thead>
+            <tbody>
+                @foreach ($matriz as $i => $fila)
+                    <tr @class(['sugerida' => $i === $r['e0']])>
+                        <td>{{ $nivel[$i] }}{{ $i === $r['e0'] ? ' (este mes)' : '' }}</td>
+                        @foreach ($fila as $v)<td class="c">{{ $v > 0 ? $pct($v) : 'No pasa' }}</td>@endforeach
+                        <td class="c">{{ $fila[$i] < 1 ? number_format(1 / (1 - $fila[$i]), 1) . ' meses' : 'Se mantiene' }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table></div>
+        <p class="pc-nota">Demanda baja: menos de {{ $param['u1'] + 0 }} % de las camas ocupadas. Media: entre {{ $param['u1'] + 0 }} % y {{ $param['u2'] + 0 }} %. Alta: más de {{ $param['u2'] + 0 }} %.</p>
+    </div>
+</div>
+
+{{-- Cómo se llega a la sugerencia (árbol de decisión) --}}
+<div class="card pc-bloque">
+    <h2><i class="fas fa-sitemap"></i>Cómo se llega a la sugerencia</h2>
+    <p class="pc-texto">Cada opción puede terminar de tres maneras según la demanda. El promedio pesa cada resultado por la frecuencia con la que se espera ese tipo de mes.</p>
+    <div class="pc-arbol">
+        <div class="pc-raiz">¿Cuántas camas habilitar?</div>
+        <div class="pc-ramas">
+            @foreach ($caps as $k => $c)
+                <div @class(['pc-rama', 'elegida' => $k === $sug])>
+                    <div class="pc-opcion">{{ $camas($k) }}
+                        <small>Promedio {{ $bs($largo[$k]) }}</small>
+                        @unless (in_array($k, $viables)) <small>No cabe en el límite</small> @endunless
+                    </div>
+                    <ul>
+                        @foreach ($r['pagos'][$k] as $j => $b)
+                            <li><span><i class="{{ $claseNivel[$j] }}"></i>Demanda {{ strtolower($nivel[$j]) }} · {{ $pct($r['pi'][$j]) }}</span><strong>{{ $bs($b) }}</strong></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+        </div>
+    </div>
+    <p class="pc-nota">
+        Se sugiere <strong>{{ $camas($sug) }}</strong> porque tiene el promedio más alto entre las opciones posibles.
+        @if ($r['equilibrio'])
+            Conviene más que {{ $camas($r['equilibrio']['menor']) }} mientras la demanda alta aparezca en más del
+            {{ number_format(100 * $r['equilibrio']['umbral'], 1) }} % de los meses (hoy: {{ number_format(100 * $r['pi'][2], 1) }} %).
+        @endif
+    </p>
+</div>
+
+<div class="pc-dos">
     {{-- Comparación de opciones --}}
     <div class="card pc-bloque">
         <h2><i class="fas fa-scale-balanced"></i>Comparación de opciones</h2>
@@ -176,7 +243,7 @@
             <tbody>
                 @foreach ($caps as $k => $c)
                     <tr @class(['sugerida' => $k === $sug])>
-                        <td>{{ $camas($k) }}{!! $k === $sug ? ' <span class="badge activo">sugerida</span>' : '' !!}{!! $k === 0 ? ' <small>(actual)</small>' : '' !!}</td>
+                        <td>{{ $camas($k) }}{!! in_array($k, $viables) ? '' : ' <small>(fuera del límite)</small>' !!}{!! $k === $sug ? ' <span class="badge activo">sugerida</span>' : '' !!}{!! $k === 0 ? ' <small>(actual)</small>' : '' !!}</td>
                         <td class="c">{{ $bs($largo[$k]) }}</td>
                         <td class="c">{{ $bs(min($r['pagos'][$k])) }}</td>
                         <td class="c">{{ $bs(max($r['pagos'][$k])) }}</td>
@@ -204,7 +271,7 @@
     {{-- Confiabilidad --}}
     <div class="card pc-bloque">
         <h2><i class="fas fa-shield-halved"></i>¿Qué tan confiable es la sugerencia?</h2>
-        <p class="pc-texto">Se generaron {{ $r['simulacion']['escenarios'] }} escenarios posibles para los próximos {{ $r['simulacion']['meses'] }} meses con el comportamiento observado. Porcentaje de escenarios en que cada opción dio el mejor resultado:</p>
+        <p class="pc-texto">Probamos {{ $r['simulacion']['escenarios'] }} formas posibles de cómo podrían ser los próximos {{ $r['simulacion']['meses'] }} meses. De cada 100, en estas fue la mejor cada opción:</p>
         <div class="pc-barras">
             @foreach ($ganaAnual as $k => $v)
                 <div class="fila"><span>{{ $camas($k) }}</span>
@@ -219,6 +286,24 @@
     </div>
 </div>
 
+{{-- Un año de ejemplo --}}
+<div class="card pc-bloque">
+    <h2><i class="fas fa-dice"></i>Ejemplo: una de las {{ $r['simulacion']['escenarios'] }} formas posibles</h2>
+    <p class="pc-texto">Así se recorre un año mes a mes: se sortea la demanda de cada mes a partir de la del anterior y se anota cuánto dejaría cada opción.</p>
+    <div class="tabla"><table class="pc-tabla">
+        <thead><tr><th>Mes</th><th class="c">Sorteo</th><th class="c">Demanda</th>@foreach ($caps as $k => $c)<th class="c">{{ $camas($k) }}</th>@endforeach</tr></thead>
+        <tbody>
+            @foreach ($r['simulacion']['ejemplo'] as $fila)
+                <tr><td>{{ ucfirst($fila['mes']) }}</td><td class="c">{{ number_format($fila['azar'], 3) }}</td><td class="c">{{ $nivel[$fila['estado']] }}</td>
+                    @foreach ($fila['pagos'] as $b)<td class="c">{{ $bs($b) }}</td>@endforeach</tr>
+            @endforeach
+            <tr class="sugerida"><td colspan="3">Total del año</td>
+                @foreach ($caps as $k => $c)<td class="c">{{ $bs(array_sum(array_map(fn ($f) => $f['pagos'][$k], $r['simulacion']['ejemplo']))) }}</td>@endforeach</tr>
+        </tbody>
+    </table></div>
+    <p class="pc-nota">Un solo año depende de la suerte; por eso la sugerencia se comprueba con {{ $r['simulacion']['escenarios'] }}.</p>
+</div>
+
 {{-- Decisión --}}
 <div class="card pc-bloque" id="decision">
     <h2><i class="fas fa-stamp"></i>Registrar la decisión</h2>
@@ -228,7 +313,7 @@
             <label>Capacidad que se habilitará</label>
             <select name="alternativa" id="pc-alt" required>
                 @foreach ($caps as $k => $c)
-                    <option value="{{ $k }}" data-cap="{{ $c }}" data-ve="{{ round($largo[$k], 2) }}" @selected($k === $sug)>
+                    <option value="{{ $k }}" data-cap="{{ $c }}" data-ve="{{ round($largo[$k], 2) }}" @selected($k === $sug) @disabled(! in_array($k, $viables))>
                         {{ $camas($k) }}{{ $k === $sug ? ' (sugerida)' : '' }}</option>
                 @endforeach
             </select>
@@ -284,6 +369,8 @@
                     <option value="historial" @selected($param['fuente'] === 'historial')>Solo el historial</option>
                     <option value="referencia" @selected($param['fuente'] === 'referencia')>Valores de referencia</option>
                 </select></div>
+            <div><label>Máximo de camas que caben en la sala</label><input type="number" name="cmax" min="1" max="500" value="{{ $param['cmax'] }}"></div>
+            <div><label>Presupuesto mensual de costo fijo (Bs.)</label><input type="number" step="1" min="0" name="presupuesto" value="{{ $param['presupuesto'] }}" placeholder="Sin límite"></div>
             <div><label>Meses mínimos de cada nivel</label><input type="number" name="nmin" min="1" max="24" value="{{ $param['nmin'] }}"></div>
             <div><label>Cómo estimar el resultado</label>
                 <select name="modo" onchange="document.querySelectorAll('[data-modo]').forEach(el => el.style.display = el.dataset.modo === this.value ? '' : 'none')">

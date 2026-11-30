@@ -342,6 +342,35 @@ class ModeloCamas
     }
 
     // ------------------------------------------------------------------
+    // Restricciones y sensibilidad
+    // ------------------------------------------------------------------
+
+    /**
+     * R3 y R4: opciones que caben en la sala (Ck ≤ Cmax) y cuyo costo fijo cabe en el presupuesto
+     * (CF · Ck ≤ Pres). Un presupuesto null significa sin límite.
+     */
+    public static function viables(array $capacidades, int $cmax, float $costoFijo, ?float $presupuesto): array
+    {
+        return array_keys(array_filter($capacidades,
+            fn ($c) => $c <= $cmax && ($presupuesto === null || $costoFijo * $c <= $presupuesto)));
+    }
+
+    /**
+     * Probabilidad de demanda alta a partir de la cual la opción $mayor rinde más que $menor.
+     * Solo existe cuando ambas difieren lo mismo en demanda baja y media y $mayor gana en demanda alta.
+     */
+    public static function puntoEquilibrio(array $pagos, int $menor, int $mayor): ?float
+    {
+        $baja = $pagos[$menor][0] - $pagos[$mayor][0];
+        $media = $pagos[$menor][1] - $pagos[$mayor][1];
+        $alta = $pagos[$mayor][2] - $pagos[$menor][2];
+        if ($baja <= 0 || $alta <= 0 || abs($baja - $media) > 1) {
+            return null;
+        }
+        return $baja / ($baja + $alta);
+    }
+
+    // ------------------------------------------------------------------
     // Simulación Montecarlo (validación)
     // ------------------------------------------------------------------
 
@@ -350,7 +379,7 @@ class ModeloCamas
      * Devuelve la frecuencia de cada nivel de demanda en todos los meses simulados, el resultado
      * mensual medio de cada alternativa y el porcentaje de escenarios en que cada alternativa fue la mejor.
      */
-    public static function simular(array $p, array $pagos, int $escenarios = 500, int $meses = 12, int $inicio = 1, int $semilla = 2026): array
+    public static function simular(array $p, array $pagos, int $escenarios = 500, int $meses = 12, int $inicio = 1, int $semilla = 2026, ?array $viables = null): array
     {
         mt_srand($semilla);
         $s = count($p);
@@ -358,6 +387,8 @@ class ModeloCamas
         $frec = array_fill(0, $s, 0);
         $suma = array_fill(0, $m, 0.0);
         $gana = array_fill(0, $m, 0);
+        $viables = $viables ?: array_keys($pagos);   // solo estas opciones compiten por ser la mejor
+        $ejemplo = [];                               // recorrido mes a mes del primer escenario
         for ($e = 0; $e < $escenarios; $e++) {
             $estado = $inicio;
             $tot = array_fill(0, $m, 0.0);
@@ -373,6 +404,9 @@ class ModeloCamas
                     }
                 }
                 $estado = $sig;
+                if ($e === 0) {
+                    $ejemplo[] = ['azar' => $u, 'estado' => $estado, 'pagos' => array_column($pagos, $estado)];
+                }
                 $frec[$estado]++;
                 foreach ($pagos as $k => $fila) {
                     $tot[$k] += $fila[$estado];
@@ -381,7 +415,8 @@ class ModeloCamas
             foreach ($tot as $k => $v) {
                 $suma[$k] += $v;
             }
-            $gana[array_keys($tot, max($tot))[0]]++;
+            $enJuego = array_intersect_key($tot, array_flip($viables));
+            $gana[array_keys($enJuego, max($enJuego))[0]]++;
         }
         $total = $escenarios * $meses;
         return [
@@ -390,6 +425,7 @@ class ModeloCamas
             'frecuencias' => array_map(fn ($f) => $f / $total, $frec),
             'beneficio'   => array_map(fn ($x) => $x / $total, $suma),
             'gana'        => array_map(fn ($g) => $g / $escenarios, $gana),
+            'ejemplo'     => $ejemplo,
         ];
     }
 }

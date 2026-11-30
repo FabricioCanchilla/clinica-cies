@@ -21,4 +21,8 @@ return [
     'ventana_dosis_min'          => 30,
     // RNF008: segundos entre actualizaciones automáticas de las pantallas en tiempo real
     'refresco_segundos'          => 5,
+
+    // RF050: mes que la planificación de camas trata como "mes en curso" (AAAA-MM). Fija los datos del informe
+    // (36 meses de nov-2023 a oct-2026 y noviembre en curso). Vacío = usar la fecha real.
+    'planificacion_corte'        => env('CIES_PLANIFICACION_CORTE', '2026-11'),
 ];

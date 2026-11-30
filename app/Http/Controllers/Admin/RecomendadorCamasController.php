@@ -41,6 +41,8 @@ class RecomendadorCamasController extends Controller
             'cv'              => 'nullable|numeric|min:0|max:1000000',
             'dem'             => 'nullable|array|size:3',
             'dem.*'           => 'numeric|min:0|max:500',
+            'cmax'            => 'nullable|integer|min:1|max:500',
+            'presupuesto'     => 'nullable|numeric|min:0|max:100000000',
         ], [
             'cap.*.distinct' => 'Las tres alternativas deben tener capacidades distintas.',
         ]);
@@ -78,6 +80,9 @@ class RecomendadorCamasController extends Controller
             'inicio'      => $datos['inicio'] ?? 'auto',
             'capacidades' => $capacidades,
             'pagos'       => $pagos,
+            'cmax'        => (int) ($datos['cmax'] ?? 15),          // R3: espacio físico de la sala
+            'presupuesto' => isset($datos['presupuesto']) ? (float) $datos['presupuesto'] : null,   // R4
+            'costoFijo'   => $costos['cf'],
         ];
 
         try {

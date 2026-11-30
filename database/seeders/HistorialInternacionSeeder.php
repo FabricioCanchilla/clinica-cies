@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Services\RecomendadorCamasService;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +67,9 @@ class HistorialInternacionSeeder extends Seeder
                     'Elena', 'Marco', 'Rocío', 'Iván', 'Gabriela', 'Óscar', 'Lidia', 'Pablo', 'Teresa', 'Mario'];
         $mujeres = ['Ana', 'María', 'Carla', 'Paola', 'Sonia', 'Elena', 'Rocío', 'Gabriela', 'Lidia', 'Teresa'];
         $apellidos = ['Mamani', 'Quispe', 'Flores', 'Choque', 'Condori', 'Vargas', 'Rojas', 'Gutiérrez', 'Limachi', 'Huanca'];
-        $registro = Carbon::now()->startOfMonth()->subMonths(count(self::OCUPACION));
+        // La misma fecha de corte que usa la planificación: el historial no se corre al recrear la base otro mes
+        $ahora = RecomendadorCamasService::fechaCorte(config('cies.planificacion_corte'));
+        $registro = $ahora->copy()->startOfMonth()->subMonths(count(self::OCUPACION));
         $pacientes = [];
         foreach ($nombres as $i => $nom) {
             $ci = (string) (4810235 + $i * 7919);
@@ -101,7 +104,6 @@ class HistorialInternacionSeeder extends Seeder
             $pacientes[] = $codPac;
         }
 
-        $ahora = Carbon::now();
         $inicioActual = $ahora->copy()->startOfMonth();
         $meses = count(self::OCUPACION);
         $filas = [];
