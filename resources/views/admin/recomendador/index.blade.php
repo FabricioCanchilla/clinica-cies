@@ -25,7 +25,7 @@
     .pc-historial .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
     .pc-historial .col div { border-radius: 4px 4px 0 0; min-height: 2px; }
     .pc-historial .col.actual div { outline: 2px dashed var(--titulo); outline-offset: 1px; }
-    .pc-historial .linea { position: absolute; left: 0; right: 0; border-top: 1px dashed #94a3b8; font-size: 10px; color: var(--suave); }
+    .pc-historial .linea { position: absolute; left: 0; right: 0; border-top: 1px dashed #94a3b8; height: 0; line-height: 12px; font-size: 10px; color: var(--suave); }
     .pc-meses { display: flex; gap: 4px; padding: 4px 4px 0; }
     .pc-meses span { flex: 1; font-size: 9px; color: var(--suave); text-align: center; overflow: hidden; white-space: nowrap; }
     .pc-vista { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
@@ -135,8 +135,8 @@
         <div class="vacio"><i class="fas fa-bed"></i>Todavía no hay internaciones registradas. La sugerencia usa valores de referencia.</div>
     @else
         <div class="pc-historial">
-            <div class="linea" style="bottom: {{ $param['u2'] }}%;">&nbsp;alta</div>
-            <div class="linea" style="bottom: {{ $param['u1'] }}%;">&nbsp;baja</div>
+            <div class="linea" style="bottom: {{ $param['u2'] * 1.62 }}px;">&nbsp;alta</div>
+            <div class="linea" style="bottom: {{ $param['u1'] * 1.62 }}px;">&nbsp;baja</div>
             @foreach ($verHist as $m)
                 <div class="col" title="{{ ucfirst($m['mes']) }}: {{ number_format($m['ocupacion'], 1) }} %">
                     <div class="{{ $claseNivel[$m['estado']] }}" style="height: {{ min(100, $m['ocupacion']) }}%;"></div></div>
@@ -148,7 +148,7 @@
             @endif
         </div>
         <div class="pc-meses">
-            @foreach ($verHist as $i => $m)<span>{{ ($i % 3 === 0 || $i === count($verHist) - 1) ? $m['mes'] : '' }}</span>@endforeach
+            @foreach ($verHist as $i => $m)<span>{{ ($i % 3 === 0 || $i === count($verHist) - 1) ? rtrim(explode(' ', $m['mes'])[0], '.') . ' ' . substr($m['clave'], 2, 2) : '' }}</span>@endforeach
             @if ($r['historial']['actual'])<span><strong>hoy</strong></span>@endif
         </div>
         <div class="pc-leyenda">
@@ -233,8 +233,7 @@
     </p>
 </div>
 
-<div class="pc-dos">
-    {{-- Comparación de opciones --}}
+{{-- Comparación de opciones --}}
     <div class="card pc-bloque">
         <h2><i class="fas fa-scale-balanced"></i>Comparación de opciones</h2>
         <p class="pc-texto">Resultado mensual estimado de cada opción (ingresos menos costos), considerando la probabilidad de cada nivel de demanda.</p>
@@ -253,7 +252,6 @@
             </tbody>
         </table>
     </div>
-</div>
 
 <div class="pc-dos">
     {{-- Según la postura frente al riesgo --}}
