@@ -625,6 +625,7 @@
         }, {{ (int) config('cies.refresco_segundos', 5) }} * 1000);
     })();
     </script>
+    @include('partials.tablas-herramientas')
     @stack('scripts')
 </body>
 </html>

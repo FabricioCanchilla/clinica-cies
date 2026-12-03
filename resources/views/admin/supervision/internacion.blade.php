@@ -15,7 +15,7 @@
     <h2>Camas</h2>
     <div class="card" style="overflow-x: auto; margin-bottom: 28px;">
         @if ($camas->isEmpty())
-            <p class="sub">No hay camas registradas.</p>
+            <p class="sub">No hay camas con esos criterios.</p>
         @else
             <table>
                 <thead><tr><th>Sala</th><th>Cama</th><th>Estado</th><th>Paciente internado</th><th>Desde</th><th>Limpieza / aislamiento</th></tr></thead>
@@ -46,7 +46,7 @@
     <h2>Internaciones</h2>
     <div class="card" style="overflow-x: auto;">
         @if ($internaciones->isEmpty())
-            <p class="sub">No hay internaciones registradas.</p>
+            <p class="sub">No hay internaciones con esos criterios.</p>
         @else
             <table>
                 <thead><tr><th>Código</th><th>Paciente</th><th>Médico</th><th>Ingreso</th><th>Alta</th><th>Motivo</th><th>Estado</th></tr></thead>

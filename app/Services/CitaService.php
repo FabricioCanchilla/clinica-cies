@@ -187,14 +187,22 @@ class CitaService
         return $c;
     }
 
-    public function citasDelPaciente(string $codPac)
+    public function citasDelPaciente(string $codPac, ?string $desde = null, ?string $hasta = null, ?string $q = null)
     {
         return DB::table('CITA as c')
             ->join('EMPLEADO as e', 'e.COD_EMP', '=', 'c.COD_EMP')
             ->join('SERVICIO as s', 's.COD_SRV', '=', 'c.COD_SRV')
             ->where('c.COD_PAC', $codPac)
-            // Lo más nuevo primero: la última cita agendada (hoy) arriba y de ahí hacia atrás
-            ->orderByDesc('c.id')
+            ->when($desde, fn ($w) => $w->whereDate('c.FEC_CIT', '>=', $desde))
+            ->when($hasta, fn ($w) => $w->whereDate('c.FEC_CIT', '<=', $hasta))
+            ->when($q, function ($w) use ($q) {
+                $like = '%' . $q . '%';
+                $w->where(fn ($x) => $x->where('e.NOM_EMP', 'like', $like)->orWhere('e.APE_EMP', 'like', $like)
+                    ->orWhere('s.NOM_SRV', 'like', $like)->orWhere('c.MOT_CIT', 'like', $like)
+                    ->orWhere('c.EST_CIT', 'like', $like)->orWhere('c.COD_CIT', 'like', $like));
+            })
+            // Lo más nuevo primero: por fecha y hora de la cita, de la más reciente a la más antigua
+            ->orderByDesc('c.FEC_CIT')->orderByDesc('c.HOR_CIT')->orderByDesc('c.id')
             ->select(['c.COD_CIT', 'c.FEC_CIT', 'c.HOR_CIT', 'c.EST_CIT', 'c.MOT_CIT', 'c.FECEXP_CIT',
                       'e.TIT_EMP', 'e.NOM_EMP', 'e.APE_EMP', 's.NOM_SRV'])
             // Comprobante del anticipo (en línea) y si hay un anticipo confirmado sin comprobante

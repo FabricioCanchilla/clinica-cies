@@ -63,7 +63,7 @@
     </form>
 
     <div class="card" style="overflow-x: auto;">
-        <table>
+        <table data-sin-herramientas>
             <thead>
                 <tr>
                     <th>Fecha</th>

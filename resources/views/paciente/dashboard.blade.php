@@ -84,7 +84,7 @@
     </div>
 
     @if ($citas->isEmpty())
-        <div class="vacio"><i class="fas fa-calendar"></i> No tienes citas médicas registradas.</div>
+        <div class="vacio"><i class="fas fa-calendar"></i> {{ request()->hasAny(['citas_q','citas_desde','citas_hasta']) ? 'No hay citas con esos filtros.' : 'No tienes citas médicas registradas.' }}</div>
     @else
         <div class="tabla">
             <table>
@@ -167,7 +167,7 @@
     </div>
 
     @if ($historial->isEmpty())
-        <div class="vacio"><i class="fas fa-notes-medical"></i> No tienes consultas médicas registradas.</div>
+        <div class="vacio"><i class="fas fa-notes-medical"></i> {{ request()->hasAny(['historial_q','historial_desde','historial_hasta']) ? 'No hay consultas con esos filtros.' : 'No tienes consultas médicas registradas.' }}</div>
     @else
         <div class="tabla">
             <table>
@@ -199,7 +199,7 @@
     </div>
 
     @if ($recetas->isEmpty())
-        <div class="vacio"><i class="fas fa-prescription-bottle"></i> No tienes recetas médicas registradas.</div>
+        <div class="vacio"><i class="fas fa-prescription-bottle"></i> {{ request()->hasAny(['recetas_q','recetas_desde','recetas_hasta']) ? 'No hay recetas con esos filtros.' : 'No tienes recetas médicas registradas.' }}</div>
     @else
         <div class="tabla">
             <table>
@@ -232,7 +232,7 @@
     </div>
 
     @if ($resultados->isEmpty())
-        <div class="vacio"><i class="fas fa-flask"></i> No tienes resultados publicados.</div>
+        <div class="vacio"><i class="fas fa-flask"></i> {{ request()->hasAny(['resultados_q','resultados_desde','resultados_hasta']) ? 'No hay resultados con esos filtros.' : 'No tienes resultados publicados.' }}</div>
     @else
         <div class="tabla">
             <table>
@@ -275,7 +275,7 @@
     </div>
 
     @if ($pagos->isEmpty())
-        <div class="vacio"><i class="fas fa-wallet"></i> No tienes pagos registrados.</div>
+        <div class="vacio"><i class="fas fa-wallet"></i> {{ request()->hasAny(['pagos_q','pagos_desde','pagos_hasta']) ? 'No hay pagos con esos filtros.' : 'No tienes pagos registrados.' }}</div>
     @else
         <div class="tabla">
             <table>

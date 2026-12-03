@@ -115,6 +115,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/citas', [\App\Http\Controllers\Admin\SupervisionController::class, 'citas'])->name('citas');
         Route::get('/caja', [\App\Http\Controllers\Admin\SupervisionController::class, 'caja'])->name('caja');
         Route::get('/internacion', [\App\Http\Controllers\Admin\SupervisionController::class, 'internacion'])->name('internacion');
+        Route::get('/internacion/exportar/{lista}', [\App\Http\Controllers\Admin\SupervisionController::class, 'internacionExportar'])->name('internacion.exportar');
 
         // RF050: planificación de la capacidad de camas
         Route::get('/planificacion-camas', [\App\Http\Controllers\Admin\RecomendadorCamasController::class, 'index'])->name('recomendador');
@@ -219,6 +220,9 @@ Route::middleware('auth')->group(function () {
         // RF011: receta en PDF
         Route::get('/recetas/{codRec}/pdf', [PacienteDashboardController::class, 'recetaPdf'])->name('recetas.pdf');
 
+        // Exportar a PDF o Excel (?formato=pdf|xlsx) las listas del panel, respetando los filtros
+        Route::get('/exportar/{lista}', [PacienteDashboardController::class, 'exportar'])->name('exportar');
+
         // RF014: mi perfil
         Route::post('/perfil', [PacienteDashboardController::class, 'actualizarPerfil'])->name('perfil.actualizar');
 
@@ -311,6 +315,10 @@ Route::get('/admin/auditoria/pdf', [\App\Http\Controllers\Admin\AuditoriaControl
         Route::get('/pacientes/{codPac}', [$rp, 'show'])->name('paciente');
         Route::get('/pacientes/{codPac}/pdf', [$rp, 'pdf'])->name('paciente.pdf');
     });
+
+    // Exportar a PDF o Excel cualquier tabla del sistema con los filtros que el usuario ve en pantalla
+    Route::post('/exportar-tabla', [\App\Http\Controllers\Comun\ExportarTablaController::class, 'generar'])
+        ->middleware('throttle:30,1')->name('exportar.tabla');
 
     // RF027: archivo adjunto del resultado (laboratorio siempre; médico y paciente solo publicados y con relación)
     Route::middleware('rol:ROL003,ROL006,ROL007')
