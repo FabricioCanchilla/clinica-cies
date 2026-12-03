@@ -60,5 +60,5 @@ fi
 echo ">> Iniciando el programador de tareas (schedule:work)"
 php artisan schedule:work > storage/logs/scheduler.log 2>&1 &
 
-echo ">> Listo. Abre http://localhost:8000"
+echo ">> Listo. Abre http://localhost:8001 (en el contenedor escucha el puerto 8000)"
 exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload

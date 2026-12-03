@@ -52,7 +52,10 @@ pacientes, citas, consultas, pagos e internaciones). No cierres Docker hasta ver
 
 ### Opción B: PHP local (para desarrollar)
 
-Todo lo demás sigue en Docker; solo la app corre con tu PHP 8.4 y Composer.
+Todo lo demás sigue en Docker; solo la app corre con tu PHP y Composer.
+
+**Requisitos:** PHP **8.4 o superior** (las dependencias actuales no instalan con 8.3) con las extensiones
+`pdo_mysql`, `zip`, `mbstring`, `dom`, `xml` y `fileinfo` activadas en `php.ini`, y Composer 2.
 
 ```powershell
 docker compose up -d mysql quarkus mailpit phpmyadmin
@@ -62,6 +65,20 @@ php artisan key:generate    # solo la primera vez
 php artisan db:seed         # solo si la BD está vacía
 php artisan serve           # http://localhost:8000
 ```
+
+### Actualizar después de un `git pull`
+
+```bash
+# Con Docker
+docker compose up --build -d          # reinstala dependencias si cambió composer.lock
+
+# Con PHP local
+composer install
+php artisan optimize:clear            # limpia caché de rutas, configuración y vistas
+```
+
+Si en el navegador ves la versión anterior de una pantalla, recarga con **Ctrl + F5**.
+Si cambió algo en `database/sql/` o en los seeders, recrea la base (ver sección 4).
 
 ---
 
@@ -143,9 +160,40 @@ Cada rol entra solo a su panel; si abre el de otro rol, el sistema responde 403.
   ventilación y un tiempo mínimo de acción del desinfectante (45 min, `CIES_LIMPIEZA_TERMINAL_MIN`).
 - Ropa sucia en una cama libre la saca de servicio; en una cama ocupada genera una tarea de cambio.
 
+### Búsqueda, filtros y exportación
+- **Todas las tablas** del sistema (de cualquier rol) traen una barra con buscador instantáneo, **listas
+  desplegables** generadas con los valores de la tabla (estado, médico, servicio, método…), rango de fechas
+  **Desde / Hasta** cuando la tabla tiene fechas, y botones **PDF** y **Excel** que exportan exactamente lo que
+  queda filtrado. Está en `resources/views/partials/tablas-herramientas.blade.php` y se activa solo.
+  Para desactivarla en una tabla: `<table data-sin-herramientas>`.
+- Las exportaciones se generan en `App\Support\Listado` (Dompdf y OpenSpout). El PDF lleva como máximo 1000 filas
+  y el Excel todas; cada exportación queda en auditoría.
+- Las listas se muestran de lo más nuevo a lo más viejo (las citas, por fecha y hora de la cita).
+
+### Pantalla de carga
+Al abrir, recargar, cambiar de página o enviar un formulario se muestra el logo de la clínica con una barra de
+carga (`resources/views/partials/precarga.blade.php`). No aparece en descargas; para excluir un enlace o
+formulario usa el atributo `data-sin-carga`.
+
 ### Orden de pago
 Número `OP-<código de cita>` con el servicio, el anticipo ya pagado y el saldo. La emiten recepción y
 administración, el paciente la ve en sus citas y la caja la busca escribiendo ese número.
+
+---
+
+## Seguridad
+
+- Contraseñas con bcrypt, bloqueo tras 3 intentos fallidos y límite de 15 intentos de ingreso por minuto por IP.
+- Segundo factor (OTP por correo) para Administrador, Caja y Auditor; recuperación con enlace firmado de 30 min y un solo uso.
+- Permisos por rol y por módulo (`config/permisos.php` + tabla `ROL_PERMISO`); cada recurso valida que pertenezca
+  al usuario (un paciente no puede abrir citas, recetas ni resultados de otro cambiando el código en la URL).
+- Protección CSRF en todos los formularios, consultas con parámetros (sin SQL concatenado) y escape de datos en las vistas.
+- Cabeceras HTTP de seguridad (`app/Http/Middleware/CabecerasSeguras.php`) y protección contra fórmulas
+  maliciosas en los Excel exportados.
+- Auditoría inmutable: el usuario de la aplicación no puede modificar ni borrar `AUDITORIA`.
+- Revisión de dependencias: `composer audit` (debe responder *No security vulnerability advisories found*).
+- Para un servidor real: `APP_ENV=production`, `APP_DEBUG=false`, HTTPS, `SESSION_ENCRYPT=true` y claves propias
+  en lugar de `cies-dev-key-cambiar` y `cambiar-secreto-otp`.
 
 ---
 
@@ -232,3 +280,7 @@ docker exec -it clinica_cies_app php artisan schedule:list   # tareas programada
 | No llega el código OTP | Ábrelo en Mailpit (http://localhost:8025) y revisa que el contenedor `clinica_cies_quarkus` esté corriendo |
 | `Class "Dompdf\..."` u `OpenSpout` not found | Faltan dependencias: `docker compose up -d` o `composer install` |
 | Los gráficos no se dibujan | Chart.js, los íconos y los estilos del panel médico se cargan desde Internet: revisa la conexión |
+| `Unable to create '.git/index.lock': File exists` | Otro programa usaba Git (VS Code, GitHub Desktop): ciérralo y borra el archivo `.git/index.lock` |
+| `Your requirements could not be resolved` / pide PHP 8.4 | Tu PHP local es más antiguo: actualízalo a 8.4 o usa la opción con Docker |
+| Error 500 sin detalle en pantalla | `APP_DEBUG=false` oculta el detalle: mira `storage/logs/` o `logs/`, o pon `APP_DEBUG=true` mientras desarrollas |
+| Una pantalla se ve como antes de actualizar | `php artisan optimize:clear` y recarga con Ctrl + F5 |
