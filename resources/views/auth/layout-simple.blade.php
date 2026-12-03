@@ -28,6 +28,7 @@
     </style>
 </head>
 <body>
+    @include('partials.precarga')
     <div class="caja">
         <div class="marca"><img src="{{ asset('images/logo-cies.png') }}" alt="Clínica CIES"></div>
         @if (session('ok'))

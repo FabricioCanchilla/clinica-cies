@@ -359,6 +359,7 @@
     @stack('head')
 </head>
 <body>
+    @include('partials.precarga')
     @php
         $rol = auth()->user()->COD_ROL;
         $iconosRol = [

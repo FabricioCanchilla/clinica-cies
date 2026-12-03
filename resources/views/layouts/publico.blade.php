@@ -10,6 +10,7 @@
     @include('publico._estilos')
 </head>
 <body>
+    @include('partials.precarga')
     @include('publico._cabecera')
 
     <section class="pagina-hero">

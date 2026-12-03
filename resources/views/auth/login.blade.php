@@ -9,6 +9,7 @@
     @include('publico._estilos')
 </head>
 <body>
+    @include('partials.precarga')
 
     @include('publico._cabecera', ['portada' => true])
 
