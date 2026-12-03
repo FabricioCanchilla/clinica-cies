@@ -23,6 +23,12 @@
         c.querySelectorAll('form, button, .btn, script, style').forEach(e => e.remove());
         return c.textContent.replace(/\s+/g, ' ').trim();
     };
+    // Texto principal de la celda (sin el subtítulo <small>): «Dr Carlos Fernández Copa» en vez de «… Medicina General»
+    const principal = celda => {
+        const c = celda.cloneNode(true);
+        c.querySelectorAll('form, button, .btn, script, style, small').forEach(e => e.remove());
+        return c.textContent.replace(/\s+/g, ' ').trim() || texto(celda);
+    };
     const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     const aIso = s => { const m = RE_FECHA.exec(s); return m ? m[3] + '-' + m[2] + '-' + m[1] : null; };
 
@@ -68,9 +74,9 @@
         const listas = [];
         heads.forEach((_, i) => {
             if (i === colFecha || !nombres[i] || /^acciones?$/i.test(nombres[i])) return;
-            const vals = filas().map(r => r.cells[i] ? texto(r.cells[i]) : '').filter(v => v !== '');
+            const vals = filas().map(r => r.cells[i] ? principal(r.cells[i]) : '').filter(v => v !== '');
             const unicos = Array.from(new Set(vals));
-            if (unicos.length < 2 || unicos.length > 15 || unicos.length >= vals.length || unicos.some(v => v.length > 45)) return;
+            if (unicos.length < 2 || unicos.length > 40 || unicos.length * 2 > vals.length || unicos.some(v => v.length > 70)) return;
             unicos.sort((a, b) => a.localeCompare(b, 'es'));
             listas.push({ i, nombre: nombres[i], unicos });
         });
@@ -101,7 +107,7 @@
             const todas = filas();
             todas.forEach(r => {
                 let ok = !busca || norm(r.textContent.replace(/\s+/g, ' ')).includes(busca);
-                if (ok) ok = sels.every(s => !s.value || (r.cells[+s.dataset.col] && texto(r.cells[+s.dataset.col]) === s.value));
+                if (ok) ok = sels.every(s => !s.value || (r.cells[+s.dataset.col] && principal(r.cells[+s.dataset.col]) === s.value));
                 if (ok && colFecha >= 0 && (d.value || h.value)) {
                     const f = aIso(texto(r.cells[colFecha]));
                     ok = !!f && (!d.value || f >= d.value) && (!h.value || f <= h.value);
