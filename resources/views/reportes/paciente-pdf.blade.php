@@ -75,6 +75,7 @@
 @endif
 
 <h2>Citas y consultas</h2>
+@if (!empty($recortes['citas']))<p style="font-size:8px;color:#64748b;margin:0 0 4px;">Se muestran los {{ $tope }} más recientes de {{ $recortes['citas'] }}. El detalle completo está en el reporte en pantalla.</p>@endif
 <table class="lista">
     <tr><th>Fecha</th><th>Especialidad / médico</th><th>Motivo</th><th>Diagnóstico · plan</th><th>Estado</th></tr>
     @forelse ($citas as $c)
@@ -92,6 +93,7 @@
 
 @if ($recetas->isNotEmpty())
 <h2>Recetas</h2>
+@if (!empty($recortes['recetas']))<p style="font-size:8px;color:#64748b;margin:0 0 4px;">Se muestran los {{ $tope }} más recientes de {{ $recortes['recetas'] }}. El detalle completo está en el reporte en pantalla.</p>@endif
 <table class="lista">
     <tr><th>Receta</th><th>Fecha</th><th>Medicamentos</th><th>Estado</th></tr>
     @foreach ($recetas as $rc)
@@ -104,6 +106,7 @@
 
 @if ($examenes->isNotEmpty())
 <h2>Exámenes de laboratorio</h2>
+@if (!empty($recortes['examenes']))<p style="font-size:8px;color:#64748b;margin:0 0 4px;">Se muestran los {{ $tope }} más recientes de {{ $recortes['examenes'] }}. El detalle completo está en el reporte en pantalla.</p>@endif
 <table class="lista">
     <tr><th>Fecha</th><th>Examen</th><th>Indicación</th><th>Estado</th></tr>
     @foreach ($examenes as $e)
@@ -115,6 +118,7 @@
 
 @if ($internaciones->isNotEmpty())
 <h2>Internaciones</h2>
+@if (!empty($recortes['internaciones']))<p style="font-size:8px;color:#64748b;margin:0 0 4px;">Se muestran los {{ $tope }} más recientes de {{ $recortes['internaciones'] }}. El detalle completo está en el reporte en pantalla.</p>@endif
 <table class="lista">
     <tr><th>Ingreso</th><th>Alta</th><th>Motivo</th><th>Sala / cama</th><th>Médico</th></tr>
     @foreach ($internaciones as $i)
@@ -126,6 +130,7 @@
 @endif
 
 <h2>Pagos</h2>
+@if (!empty($recortes['pagos']))<p style="font-size:8px;color:#64748b;margin:0 0 4px;">Se muestran los {{ $tope }} más recientes de {{ $recortes['pagos'] }}. El detalle completo está en el reporte en pantalla.</p>@endif
 <table class="lista">
     <tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Método</th><th class="der">Monto</th><th>Estado</th></tr>
     @forelse ($pagos as $pg)
@@ -139,6 +144,7 @@
 
 @if ($insumos->isNotEmpty())
 <h2>Insumos entregados por familiares</h2>
+@if (!empty($recortes['insumos']))<p style="font-size:8px;color:#64748b;margin:0 0 4px;">Se muestran los {{ $tope }} más recientes de {{ $recortes['insumos'] }}. El detalle completo está en el reporte en pantalla.</p>@endif
 <table class="lista">
     <tr><th>Fecha</th><th>Medicamento</th><th>Cantidad</th><th>Entregó</th><th>Estado</th></tr>
     @foreach ($insumos as $in)

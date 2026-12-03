@@ -93,6 +93,21 @@ class ReportePacienteController extends Controller
         $datos = $this->servicio->datos($codPac);
         abort_unless($datos, 404);
 
+        // El PDF lleva los registros más recientes de cada lista: con miles de filas el generador se queda sin memoria.
+        // El resumen y los totales siguen calculados sobre todo el historial.
+        $tope = 100;
+        $recortes = [];
+        foreach (['citas', 'recetas', 'examenes', 'pagos', 'internaciones', 'insumos'] as $k) {
+            if (isset($datos[$k]) && $datos[$k] instanceof \Illuminate\Support\Collection && $datos[$k]->count() > $tope) {
+                $recortes[$k] = $datos[$k]->count();
+                $datos[$k] = $datos[$k]->take($tope)->values();
+            }
+        }
+        $datos['recortes'] = $recortes;
+        $datos['tope'] = $tope;
+        @set_time_limit(120);
+        @ini_set('memory_limit', '512M');
+
         Auditoria::registrar('PDF reporte pac.', 'Baja', 'DOM03', 'PACIENTE', $codPac,
             'Descarga en PDF del reporte integral del paciente', codPac: $codPac);
 
