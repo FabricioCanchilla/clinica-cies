@@ -92,10 +92,10 @@
 @push('scripts')
 <script>
     CIES.linea('g-serie', @json($serie['etiquetas']), { 'Atendidos': @json($serie['atendidas']), 'Citas agendadas': @json($serie['agendadas']) });
-    CIES.barras('g-top', {!! json_encode($topPacientes->map(fn ($p) => $p->NOM_PAC . ' ' . explode(' ', $p->APE_PAC)[0])->values(), JSON_UNESCAPED_UNICODE) !!},
+    CIES.barras('g-top', {!! json_encode($topPacientes->map(fn ($p) => $p->NOM_PAC . ' ' . explode(' ', $p->APE_PAC)[0])->values(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
         { 'Visitas': @json($topPacientes->pluck('VISITAS')->values()) }, { horizontal: true, colores: '#cc783c', sufijo: ' visitas' });
     CIES.barras('g-diag', @json($diagnosticos->keys()), { 'Consultas': @json($diagnosticos->values()) }, { horizontal: true, multicolor: true });
-    CIES.barras('g-colegas', {!! json_encode($colegas->map(fn ($m) => $m->TIT_EMP . ' ' . explode(' ', $m->APE_EMP)[0])->values(), JSON_UNESCAPED_UNICODE) !!},
+    CIES.barras('g-colegas', {!! json_encode($colegas->map(fn ($m) => $m->TIT_EMP . ' ' . explode(' ', $m->APE_EMP)[0])->values(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
         { 'Pacientes distintos': @json($colegas->pluck('PACIENTES')->values()), 'Atenciones': @json($colegas->pluck('ATENDIDAS')->values()) });
     CIES.dona('g-sexo', @json(array_keys($perfil['sexo'])), @json(array_values($perfil['sexo'])), { colores: ['#cc783c', '#4c7d5f'] });
     CIES.barras('g-edad', @json(array_keys($perfil['edades'])), { 'Pacientes': @json(array_values($perfil['edades'])) }, { colores: '#4c7d5f' });

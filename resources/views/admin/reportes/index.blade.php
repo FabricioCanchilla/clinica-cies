@@ -177,11 +177,11 @@
         { 'Atenciones': @json($porEspecialidad->pluck('ATENDIDAS')->values()), 'Pacientes distintos': @json($porEspecialidad->pluck('PACIENTES')->values()) },
         { horizontal: true });
     CIES.barras('g-medico',
-        {!! json_encode($porMedico->map(fn ($m) => $m->TIT_EMP . ' ' . explode(' ', $m->APE_EMP)[0] . ' · ' . \Illuminate\Support\Str::limit($m->DES_ESP, 14, '.'))->values(), JSON_UNESCAPED_UNICODE) !!},
+        {!! json_encode($porMedico->map(fn ($m) => $m->TIT_EMP . ' ' . explode(' ', $m->APE_EMP)[0] . ' · ' . \Illuminate\Support\Str::limit($m->DES_ESP, 14, '.'))->values(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
         { 'Pacientes distintos': @json($porMedico->pluck('PACIENTES')->values()), 'Atenciones': @json($porMedico->pluck('ATENDIDAS')->values()) },
         { horizontal: true });
     CIES.barras('g-espmes', @json($espPorMes['etiquetas']), @json($espPorMes['series']), { apilado: true });
-    CIES.barras('g-top', {!! json_encode($topPacientes->map(fn ($p) => $p->NOM_PAC . ' ' . explode(' ', $p->APE_PAC)[0])->values(), JSON_UNESCAPED_UNICODE) !!},
+    CIES.barras('g-top', {!! json_encode($topPacientes->map(fn ($p) => $p->NOM_PAC . ' ' . explode(' ', $p->APE_PAC)[0])->values(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
         { 'Visitas': @json($topPacientes->pluck('VISITAS')->values()) }, { horizontal: true, colores: '#cc783c', sufijo: ' visitas' });
     CIES.dona('g-estados', @json(array_keys($kpi['porEstado'])), @json(array_values($kpi['porEstado'])),
         { colores: ['#3b82f6', '#4c7d5f', '#eab308', '#ec4899', '#ef4444', '#94a3b8'] });

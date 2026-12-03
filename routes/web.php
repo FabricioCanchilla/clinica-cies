@@ -33,7 +33,7 @@ Route::get('/agendar-cita', [\App\Http\Controllers\PublicoController::class, 'ag
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.post');
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:15,1')->name('login.post');
 
     // RN05: segundo factor OTP para Administrador, Caja y Auditor
     Route::get('/login/verificar', [LoginController::class, 'form2fa'])->name('login.2fa');

@@ -124,10 +124,10 @@ class ReporteController extends Controller
 
         $hoja = $w->getCurrentSheet();
         $hoja->setName('Resumen');
-        $w->addRow(Row::fromValues(['Reporte de atenciones · Clínica CIES La Paz']));
-        $w->addRow(Row::fromValues(['Periodo', $f['etiqueta']]));
-        $w->addRow(Row::fromValues(['Generado', now()->format('d/m/Y H:i') . ' por ' . (auth()->user()->USR_USR ?? '—')]));
-        $w->addRow(Row::fromValues([]));
+        $w->addRow(\App\Support\Listado::fila(['Reporte de atenciones · Clínica CIES La Paz']));
+        $w->addRow(\App\Support\Listado::fila(['Periodo', $f['etiqueta']]));
+        $w->addRow(\App\Support\Listado::fila(['Generado', now()->format('d/m/Y H:i') . ' por ' . (auth()->user()->USR_USR ?? '—')]));
+        $w->addRow(\App\Support\Listado::fila([]));
         foreach ([
             'Citas agendadas'      => $d['kpi']['agendadas'],
             'Atenciones (visitas)' => $d['kpi']['atendidas'],
@@ -138,43 +138,43 @@ class ReporteController extends Controller
             'Asistencia (%)'       => $d['kpi']['asistencia'],
             'Ingresos (Bs)'        => $d['kpi']['ingresos'],
         ] as $k => $v) {
-            $w->addRow(Row::fromValues([$k, $v]));
+            $w->addRow(\App\Support\Listado::fila([$k, $v]));
         }
 
         $w->addNewSheetAndMakeItCurrent()->setName('Por especialidad');
-        $w->addRow(Row::fromValues(['Especialidad', 'Atenciones', 'Pacientes distintos', 'Inasistencias', 'Citas agendadas', 'Ingresos (Bs)']));
+        $w->addRow(\App\Support\Listado::fila(['Especialidad', 'Atenciones', 'Pacientes distintos', 'Inasistencias', 'Citas agendadas', 'Ingresos (Bs)']));
         foreach ($d['porEspecialidad'] as $r) {
-            $w->addRow(Row::fromValues([$r->DES_ESP, $r->ATENDIDAS, $r->PACIENTES, $r->INASISTENCIAS, (int) $r->AGENDADAS, $r->INGRESOS]));
+            $w->addRow(\App\Support\Listado::fila([$r->DES_ESP, $r->ATENDIDAS, $r->PACIENTES, $r->INASISTENCIAS, (int) $r->AGENDADAS, $r->INGRESOS]));
         }
 
         $w->addNewSheetAndMakeItCurrent()->setName('Por médico');
-        $w->addRow(Row::fromValues(['Médico', 'Especialidad', 'Atenciones', 'Pacientes distintos', 'Inasistencias', 'Cancelaciones', 'Citas agendadas']));
+        $w->addRow(\App\Support\Listado::fila(['Médico', 'Especialidad', 'Atenciones', 'Pacientes distintos', 'Inasistencias', 'Cancelaciones', 'Citas agendadas']));
         foreach ($d['porMedico'] as $r) {
-            $w->addRow(Row::fromValues([$r->NOMBRE, $r->DES_ESP, $r->ATENDIDAS, $r->PACIENTES, $r->INASISTENCIAS, $r->CANCELADAS, $r->AGENDADAS]));
+            $w->addRow(\App\Support\Listado::fila([$r->NOMBRE, $r->DES_ESP, $r->ATENDIDAS, $r->PACIENTES, $r->INASISTENCIAS, $r->CANCELADAS, $r->AGENDADAS]));
         }
 
         $w->addNewSheetAndMakeItCurrent()->setName('Especialidad por mes');
-        $w->addRow(Row::fromValues(array_merge(['Especialidad'], $d['espPorMes']['etiquetas'])));
+        $w->addRow(\App\Support\Listado::fila(array_merge(['Especialidad'], $d['espPorMes']['etiquetas'])));
         foreach ($d['espPorMes']['series'] as $esp => $valores) {
-            $w->addRow(Row::fromValues(array_merge([$esp], $valores)));
+            $w->addRow(\App\Support\Listado::fila(array_merge([$esp], $valores)));
         }
-        $w->addRow(Row::fromValues([]));
-        $w->addRow(Row::fromValues(['Mes', 'Especialidad más frecuentada', 'Atenciones', '% del mes', 'Segunda']));
+        $w->addRow(\App\Support\Listado::fila([]));
+        $w->addRow(\App\Support\Listado::fila(['Mes', 'Especialidad más frecuentada', 'Atenciones', '% del mes', 'Segunda']));
         foreach ($d['espPorMes']['ganadoras'] as $g) {
-            $w->addRow(Row::fromValues([$g['mes'], $g['especialidad'], $g['atenciones'], $g['porcentaje'], $g['segunda']]));
+            $w->addRow(\App\Support\Listado::fila([$g['mes'], $g['especialidad'], $g['atenciones'], $g['porcentaje'], $g['segunda']]));
         }
 
         $w->addNewSheetAndMakeItCurrent()->setName('Pacientes frecuentes');
-        $w->addRow(Row::fromValues(['Código', 'Paciente', 'CI', 'Edad', 'Visitas', 'Especialidades', 'Más visita', 'Última visita']));
+        $w->addRow(\App\Support\Listado::fila(['Código', 'Paciente', 'CI', 'Edad', 'Visitas', 'Especialidades', 'Más visita', 'Última visita']));
         foreach ($d['topPacientes'] as $p) {
-            $w->addRow(Row::fromValues([$p->COD_PAC, "{$p->NOM_PAC} {$p->APE_PAC}", $p->CI_PAC, $p->EDAD, $p->VISITAS,
+            $w->addRow(\App\Support\Listado::fila([$p->COD_PAC, "{$p->NOM_PAC} {$p->APE_PAC}", $p->CI_PAC, $p->EDAD, $p->VISITAS,
                 (int) $p->ESPECIALIDADES, $p->FAVORITA, Carbon::parse($p->ULTIMA)->format('d/m/Y')]));
         }
 
         $w->addNewSheetAndMakeItCurrent()->setName('Evolución');
-        $w->addRow(Row::fromValues(['Periodo', 'Atenciones', 'Citas agendadas']));
+        $w->addRow(\App\Support\Listado::fila(['Periodo', 'Atenciones', 'Citas agendadas']));
         foreach ($d['serie']['etiquetas'] as $i => $e) {
-            $w->addRow(Row::fromValues([$e, $d['serie']['atendidas'][$i], $d['serie']['agendadas'][$i]]));
+            $w->addRow(\App\Support\Listado::fila([$e, $d['serie']['atendidas'][$i], $d['serie']['agendadas'][$i]]));
         }
 
         $w->close();

@@ -42,6 +42,15 @@ class Listado
             return self::xlsx($columnas, $filas, $archivo);
         }
 
+        // En PDF van como máximo 1000 filas (el generador no soporta miles); el Excel lleva todas
+        $total = count($filas);
+        if ($total > 1000) {
+            $filas = array_slice($filas, 0, 1000);
+            $meta[] = "Se muestran las primeras 1000 filas de {$total}. Para el listado completo usa Excel.";
+        }
+        @set_time_limit(120);
+        @ini_set('memory_limit', '512M');
+
         $html = view('exportes.lista-pdf', [
             'titulo'     => $titulo,
             'meta'       => $meta,
@@ -67,14 +76,33 @@ class Listado
         ]);
     }
 
+    /**
+     * Protege contra inyección de fórmulas en Excel (CSV/XLSX injection): un texto que empieza con
+     * = + - @ se guarda como texto literal en vez de ejecutarse como fórmula al abrir el archivo.
+     */
+    public static function celda(mixed $valor): mixed
+    {
+        if (is_string($valor) && $valor !== '' && strpbrk($valor[0], "=+-@\t\r") !== false && !is_numeric($valor)) {
+            return "'" . $valor;
+        }
+
+        return $valor;
+    }
+
+    /** Fila de Excel con todas sus celdas protegidas. */
+    public static function fila(array $valores): Row
+    {
+        return Row::fromValues(array_map(fn ($v) => self::celda($v), $valores));
+    }
+
     private static function xlsx(array $columnas, array $filas, string $archivo)
     {
         $ruta = tempnam(sys_get_temp_dir(), 'lst_');
         $writer = new Writer();
         $writer->openToFile($ruta);
-        $writer->addRow(Row::fromValues($columnas));
+        $writer->addRow(self::fila($columnas));
         foreach ($filas as $fila) {
-            $writer->addRow(Row::fromValues(array_map(fn ($c) => $c ?? '', $fila)));
+            $writer->addRow(self::fila(array_map(fn ($c) => $c ?? '', $fila)));
         }
         $writer->close();
 

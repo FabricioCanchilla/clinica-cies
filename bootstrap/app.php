@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Middleware\VerificarActivo;
 use App\Http\Middleware\ForzarCambioClave;
 use App\Http\Middleware\VerificarPermiso;
+use App\Http\Middleware\CabecerasSeguras;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', ForzarCambioClave::class);
         // RF043 / RNF001: permisos por módulo (ROL_PERMISO)
         $middleware->appendToGroup('web', VerificarPermiso::class);
+        $middleware->appendToGroup('web', CabecerasSeguras::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

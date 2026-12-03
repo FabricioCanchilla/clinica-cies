@@ -46,13 +46,13 @@ class AuditoriaController extends Controller
         $writer = new Writer();
         $writer->openToFile($ruta);
 
-        $writer->addRow(Row::fromValues([
+        $writer->addRow(\App\Support\Listado::fila([
             'Código', 'Fecha', 'Usuario', 'Rol', 'Acción', 'Criticidad', 'Dominio',
             'Entidad', 'Registro', 'Paciente', 'CI paciente', 'Detalle', 'IP', 'Dispositivo',
         ]));
 
         foreach ($query->cursor() as $r) {
-            $writer->addRow(Row::fromValues([
+            $writer->addRow(\App\Support\Listado::fila([
                 $r->COD_AUD,
                 \Carbon\Carbon::parse($r->FEC_AUD)->format('d/m/Y H:i:s'),
                 $r->USR_USR,

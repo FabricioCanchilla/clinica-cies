@@ -422,6 +422,8 @@
     })();
 
     // RF010: descarga del resultado como PDF desde el diálogo de impresión del navegador
+    // Nombre ya escapado para HTML y serializado de forma segura para JavaScript
+    const PACIENTE_TXT = @json(e($paciente ? $paciente->NOM_PAC . ' ' . $paciente->APE_PAC . ' (' . $paciente->COD_PAC . ')' : ''));
     function imprimirResultado(btn) {
         const fila = btn.closest('tr').cloneNode(true);
         fila.lastElementChild.remove();
@@ -432,7 +434,7 @@
             .cab img{height:60px}h2{color:#3b6449;margin:0}
             td{padding:10px;border:1px solid #cbd5e1;vertical-align:top}</style></head><body>
             <div class="cab"><img src="{{ asset('images/logo-cies.png') }}"><h2>Resultado de laboratorio</h2></div>
-            <p><strong>Paciente:</strong> {{ $paciente ? $paciente->NOM_PAC . ' ' . $paciente->APE_PAC . ' (' . $paciente->COD_PAC . ')' : '' }}</p>
+            <p><strong>Paciente:</strong> ${PACIENTE_TXT}</p>
             <table style="border-collapse:collapse;width:100%"><tr>${fila.innerHTML}</tr></table>
             <p style="margin-top:30px;font-size:12px;color:#64748b">Documento generado desde el portal del paciente.</p>
             </body></html>`);

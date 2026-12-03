@@ -39,7 +39,7 @@
                 @endforeach
             </tbody>
         </table>
-        <div class="pie">{{ count($filas) }} registro(s). Documento generado desde el portal del paciente.</div>
+        <div class="pie">{{ count($filas) }} registro(s). Listado informativo generado por {{ $generadoPor }}; no es un comprobante ni un documento oficial de la clínica.</div>
     @endif
 </body>
 </html>
