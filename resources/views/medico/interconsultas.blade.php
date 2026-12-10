@@ -4,20 +4,26 @@
 @section('encabezado', 'Portal Médico · Derivaciones e interconsultas')
 
 @section('contenido')
-    <h1>Derivaciones e interconsultas</h1>
-    <p class="sub">RF023: pacientes remitidos a tu especialidad por otros médicos de la clínica. Las urgentes aparecen primero.</p>
+    <div class="encabezado-pagina naranja">
+        <div class="enc-ico"><i class="fas fa-share-from-square"></i></div>
+        <div class="enc-txt">
+            <h1>Derivaciones e interconsultas</h1>
+            <p class="sub">RF023: pacientes remitidos a tu especialidad por otros médicos de la clínica. Las urgentes aparecen primero.</p>
+        </div>
+    </div>
 
-    <div class="card tabla" style="margin-bottom: 24px;" data-vivo>
-        <h2><i class="fas fa-inbox"></i> Recibidas</h2>
+    <div class="card tabla tarjeta-seccion naranja" style="margin-bottom: 24px;" data-vivo>
+        <div class="ts-cab"><h2><i class="fas fa-inbox"></i> Recibidas</h2></div>
+        <div class="ts-cuerpo">
         @if ($recibidas->isEmpty())
-            <div class="vacio"><i class="fas fa-inbox"></i> No hay derivaciones para tu especialidad.</div>
+            <div class="ts-vacio"><i class="fas fa-inbox"></i> No hay derivaciones para tu especialidad.</div>
         @else
             <table>
                 <thead><tr><th>Fecha</th><th>Paciente</th><th>De</th><th>Motivo</th><th>Estado</th><th></th></tr></thead>
                 <tbody>
                 @foreach ($recibidas as $d)
                     <tr>
-                        <td class="nowrap">{{ \Carbon\Carbon::parse($d->FEC_DER)->format('d/m/Y H:i') }}<br><small>{{ $d->COD_DER }}</small></td>
+                        <td class="nowrap"><span class="fecha-hora"><span class="f-dia">{{ \Carbon\Carbon::parse($d->FEC_DER)->format('d/m/Y H:i') }}</span><small>{{ $d->COD_DER }}</small></span></td>
                         <td><a href="{{ route('medico.historia', $d->COD_PAC) }}">{{ $d->APE_PAC }}, {{ $d->NOM_PAC }}</a><br><small>CI {{ $d->CI_PAC }}</small></td>
                         <td>{{ $d->TIT_EMP }} {{ $d->NOM_EMP }} {{ $d->APE_EMP }}<br><small>{{ $d->ESP_ORI }}</small></td>
                         <td>
@@ -44,12 +50,14 @@
                 </tbody>
             </table>
         @endif
+        </div>
     </div>
 
-    <div class="card tabla">
-        <h2><i class="fas fa-paper-plane"></i> Enviadas por mí</h2>
+    <div class="card tabla tarjeta-seccion">
+        <div class="ts-cab"><h2><i class="fas fa-paper-plane"></i> Enviadas por mí</h2></div>
+        <div class="ts-cuerpo">
         @if ($enviadas->isEmpty())
-            <div class="vacio">No enviaste derivaciones. Se crean desde la historia clínica o al atender una cita.</div>
+            <div class="ts-vacio"><i class="fas fa-paper-plane"></i> No enviaste derivaciones. Se crean desde la historia clínica o al atender una cita.</div>
         @else
             <table>
                 <thead><tr><th>Fecha</th><th>Paciente</th><th>A</th><th>Motivo</th><th>Estado</th></tr></thead>
@@ -66,5 +74,6 @@
                 </tbody>
             </table>
         @endif
+        </div>
     </div>
 @endsection

@@ -11,14 +11,54 @@
     }
     #lienzo { width: 100%; height: 180px; border: 1px dashed var(--tenue); border-radius: 10px; background: #fff; touch-action: none; display: block; margin-bottom: 6px; }
     .ayuda.firma { margin-top: 0; }
+
+    /* ===== Paciente · Pagar anticipo: presentación ===== */
+    .pg-form { max-width: 940px !important; border-top: 4px solid var(--cies); padding: 26px 28px !important; }
+    .pg-form .resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border: 0; border-radius: 0; overflow: visible; margin-bottom: 18px; }
+    @media (max-width: 1000px) { .pg-form .resumen { grid-template-columns: 1fr 1fr; } }
+    .pg-form .resumen > div { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 12px 14px 12px 58px; border: 1px solid var(--borde); border-radius: 12px; background: #fbfcfb; min-height: 64px; }
+    .pg-form .resumen > div:last-child { border-bottom: 1px solid var(--borde); }
+    .pg-form .resumen > div::before { font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 14px; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 10px;
+        display: grid; place-items: center; background: var(--cies-bg); color: var(--cies-dark); }
+    .pg-form .resumen > div:nth-child(1)::before { content: "\f292"; }
+    .pg-form .resumen > div:nth-child(2)::before { content: "\f073"; }
+    .pg-form .resumen > div:nth-child(3)::before { content: "\f0f0"; }
+    .pg-form .resumen > div:nth-child(4)::before { content: "\f0f8"; }
+    .pg-form .resumen > div:nth-child(5)::before { content: "\f0f1"; }
+    .pg-form .resumen > div:nth-child(5) { grid-column: span 2; }
+    .pg-form .resumen > div:nth-child(6) { grid-column: 1 / -1; }
+    .pg-form .resumen > div:nth-child(6)::before { content: "\f7f5"; }
+    .pg-form .resumen span:first-child { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+    .pg-form .resumen span:last-child { text-align: left; font-size: 14.5px; font-weight: 700; color: var(--titulo); }
+    .pg-form .resumen > div.total { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 20px 16px 66px; min-height: 0;
+        background: linear-gradient(115deg, #eaf3ed, #f6faf7); border: 1px solid var(--cies-borde); }
+    .pg-form .resumen > div.total::before { content: "\f53a"; width: 38px; height: 38px; left: 16px; background: var(--cies-dark); color: #fff; }
+    .pg-form .resumen > div.total span:first-child { font-size: 13px; color: var(--cies-prof); }
+    .pg-form .resumen > div.total span:last-child { font-size: 26px; font-weight: 800; color: var(--cies-prof); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+    .pg-form .reloj { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fdf7f2; color: #6b3d1c; border: 1px solid #f1dccb; border-left: 4px solid #CC783C; border-radius: 12px; padding: 14px 18px; font-size: 15px; }
+    .pg-form .reloj i { color: #b9662b; }
+    .pg-form .reloj #reloj { font-size: 20px; font-weight: 800; color: #b9662b; font-variant-numeric: tabular-nums; }
+    .pg-form select, .pg-form input { border-width: 1.5px; border-radius: 10px; background: #fff; }
+    .pg-form select:focus, .pg-form input:focus { outline: none; border-color: var(--cies); box-shadow: 0 0 0 3px var(--foco); }
+    .pg-form #codigo { height: 58px; background: #f6f9f7; border-color: var(--cies-borde); color: var(--cies-prof); }
+    .pg-form #lienzo { border: 2px dashed var(--cies-borde); border-radius: 12px; background: repeating-linear-gradient(0deg, #fff 0 36px, #f3f7f4 36px 37px); }
+    .pg-form #limpiar { margin-left: 6px; font-weight: 700; color: var(--naranja-dark); }
+    .pg-form .ayuda { color: var(--suave); }
+    .pg-form .btn.bloque.principal { min-height: 50px; font-size: 15.5px; }
+    .pg-volver { padding-top: 16px; border-top: 1px solid var(--borde); }
 </style>
 @endpush
 
 @section('contenido')
+<div class="encabezado-pagina">
+    <div class="enc-ico"><i class="fas fa-money-check-dollar"></i></div>
+    <div class="enc-txt">
 <h1>Pagar el anticipo</h1>
 <p class="sub">El pago se confirma con tu firma y un código de verificación (RF008).</p>
+    </div>
+</div>
 
-<div class="card formulario ancho">
+<div class="card formulario ancho pg-form">
     <div class="resumen">
         <div><span>Cita</span><span>{{ $cita->COD_CIT }}</span></div>
         <div><span>Fecha y hora</span><span>{{ \Carbon\Carbon::parse($cita->FEC_CIT)->format('d/m/Y') }} a las {{ substr($cita->HOR_CIT, 0, 5) }}</span></div>
@@ -71,7 +111,7 @@
         </form>
     @endif
 
-    <div style="margin-top: 18px;">
+    <div class="pg-volver" style="margin-top: 18px;">
         <a class="btn" href="{{ route('paciente.dashboard') }}#mis-citas"><i class="fas fa-arrow-left"></i> Volver a mis citas</a>
     </div>
 </div>

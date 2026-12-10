@@ -32,6 +32,6 @@
                 <a href="{{ route('login') }}?acceso=1" class="btn-login-nav" style="text-decoration: none;"><i class="fas fa-user"></i> Iniciar Sesión</a>
             @endif
         @endauth
-        <a href="{{ route('agendar') }}" class="btn-appointment">Agendar Cita</a>
+        <a href="{{ route('agendar') }}" class="btn-appointment"><i class="fas fa-calendar-check"></i> Agendar Cita</a>
     </div>
 </header>

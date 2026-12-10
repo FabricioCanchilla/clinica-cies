@@ -4,58 +4,98 @@
 
 @push('head')
 <style>
-    .pc-reco { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 26px; }
-    .pc-reco .card { border-top: 4px solid var(--cies); }
-    .pc-reco .card.naranja { border-top-color: var(--naranja); }
-    .pc-reco .num { font-size: 30px; }
+    /* ===== Planificación de camas: presentación ===== */
+    .pc-baja { background: #9DBFA8; } .pc-media { background: #E3BE67; } .pc-alta { background: #D27D64; }
+    .pc-reco { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 26px; }
+    .pc-reco .card { position: relative; overflow: hidden; border-top: 0; padding: 22px 22px 20px; }
+    .pc-reco .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--cies); }
+    .pc-reco .card.naranja::before { background: var(--naranja); }
+    .pc-reco .pc-ico { position: absolute; top: 18px; right: 18px; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 17px; background: var(--cies-bg); color: var(--cies-dark); }
+    .pc-reco .card.naranja .pc-ico { background: var(--naranja-bg); color: var(--naranja-dark); }
+    .pc-reco .lbl { font-size: 13.5px; color: var(--suave); line-height: 1.5; padding-right: 48px; }
+    .pc-reco .num { font-size: 32px; font-weight: 800; color: var(--cies-dark); letter-spacing: -.02em; margin: 6px 0 8px; line-height: 1.1; }
+    .pc-reco .card.naranja .num { color: var(--naranja-dark); }
+    .pc-reco .lbl + .num + .lbl { padding-right: 0; }
     .pc-reco .lbl strong { color: var(--titulo); }
-    .pc-bloque { margin-bottom: 24px; scroll-margin-top: 80px; }
-    .pc-texto { font-size: 14px; color: var(--texto); line-height: 1.6; margin-bottom: 14px; }
-    .pc-nota { font-size: 13px; color: var(--suave); line-height: 1.55; margin-top: 10px; }
+    .pc-bloque { margin-bottom: 24px; scroll-margin-top: 90px; position: relative; overflow: hidden; }
+    .pc-bloque > h2, .pc-bloque .card-cabecera h2 { display: flex; align-items: center; gap: 10px; }
+    .pc-bloque > h2 i, .pc-bloque .card-cabecera h2 i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--cies-bg); color: var(--cies-dark); font-size: 15px; margin: 0; flex-shrink: 0; }
+    .pc-dos > .pc-bloque:nth-child(even) > h2 i { background: var(--naranja-bg); color: var(--naranja-dark); }
+    .pc-texto { font-size: 14px; color: var(--texto); line-height: 1.6; margin-bottom: 16px; }
+    .pc-nota { font-size: 13px; color: var(--suave); line-height: 1.6; margin-top: 12px; padding: 10px 12px; background: #f7faf8; border-radius: 10px; border-left: 3px solid var(--cies-borde); }
+    .card-cabecera .pc-nota { background: transparent; border: 0; padding: 0; }
     .pc-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .pc-tabla td, .pc-tabla th { padding: 10px; }
+    .pc-tabla td, .pc-tabla th { padding: 11px 12px; }
     .pc-tabla td.c, .pc-tabla th.c { text-align: center; }
-    .pc-tabla tr.sugerida td { background: var(--cies-bg); font-weight: 600; }
-    .pc-pila { display: flex; height: 18px; border-radius: 6px; overflow: hidden; min-width: 160px; }
+    .pc-tabla tr.sugerida td { background: #eaf4ed !important; font-weight: 700; color: var(--cies-prof); }
+    .pc-tabla tr.sugerida td:first-child { box-shadow: inset 4px 0 0 var(--naranja); }
+    .pc-pila { display: flex; gap: 2px; height: 14px; border-radius: 99px; overflow: hidden; min-width: 160px; background: #eef2ef; }
     .pc-pila span { display: block; height: 100%; }
-    .pc-baja { background: #93c5fd; } .pc-media { background: #fcd34d; } .pc-alta { background: #f87171; }
-    .pc-leyenda { display: flex; gap: 14px; font-size: 12px; color: var(--suave); margin-top: 8px; flex-wrap: wrap; }
-    .pc-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
-    .pc-historial { display: flex; align-items: flex-end; gap: 4px; height: 170px; padding: 8px 4px 0; border-bottom: 1px solid var(--borde); position: relative; }
-    .pc-historial .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
-    .pc-historial .col div { border-radius: 4px 4px 0 0; min-height: 2px; }
-    .pc-historial .col.actual div { outline: 2px dashed var(--titulo); outline-offset: 1px; }
-    .pc-historial .linea { position: absolute; left: 0; right: 0; border-top: 1px dashed #94a3b8; height: 0; line-height: 12px; font-size: 10px; color: var(--suave); }
-    .pc-meses { display: flex; gap: 4px; padding: 4px 4px 0; }
-    .pc-meses span { flex: 1; font-size: 9px; color: var(--suave); text-align: center; overflow: hidden; white-space: nowrap; }
+    .pc-leyenda { display: flex; gap: 18px; font-size: 12.5px; color: var(--suave); margin-top: 14px; flex-wrap: wrap; }
+    .pc-leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
+
+    .pc-historial { display: flex; align-items: flex-end; gap: 5px; height: 170px; padding: 8px 6px 0; border-bottom: 2px solid var(--borde);
+                    position: relative; background: repeating-linear-gradient(to top, transparent 0, transparent 39.5px, #f1f4f2 39.5px, #f1f4f2 40.5px); border-radius: 10px 10px 0 0; }
+    .pc-historial .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; z-index: 1; }
+    .pc-historial .col div { border-radius: 6px 6px 2px 2px; min-height: 3px; transition: filter .15s, transform .15s; transform-origin: bottom; }
+    .pc-historial .col:hover div { filter: brightness(.92) saturate(1.15); }
+    .pc-historial .col.actual div { outline: 2px dashed var(--cies-prof); outline-offset: 2px; }
+    .pc-historial .linea { position: absolute; left: 0; right: 0; border-top: 1.5px dashed #b6c3bb; height: 0; z-index: 2; pointer-events: none; }
+    .pc-historial .linea::after { content: attr(data-et); position: absolute; left: 6px; top: -10px; font-size: 10.5px; font-weight: 700; color: var(--cies-dark); background: #fff; border: 1px solid var(--cies-borde); border-radius: 999px; padding: 1px 8px; line-height: 16px; }
+    .pc-meses { display: flex; gap: 5px; padding: 6px 6px 0; }
+    .pc-meses span { flex: 1; font-size: 10px; color: var(--suave); text-align: center; overflow: visible; white-space: nowrap; }
+    .pc-meses strong { color: var(--cies-prof); }
+
     .pc-vista { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .pc-vista div { border: 1px solid var(--borde); border-radius: 12px; padding: 14px; font-size: 13px; color: var(--suave); }
-    .pc-vista strong { display: block; font-size: 18px; color: var(--titulo); margin-top: 4px; }
-    .pc-barras .fila { display: grid; grid-template-columns: 90px 1fr 60px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 13px; }
-    .pc-barras .fondo { background: var(--bg); border-radius: 6px; height: 16px; overflow: hidden; }
-    .pc-barras .barra { height: 100%; background: #9aa5b1; }
-    .pc-barras .barra.top { background: var(--cies); }
-    details.pc-ajustes summary { cursor: pointer; font-weight: 700; color: var(--titulo); font-size: 15px; list-style: none; }
+    .pc-vista div { border: 1px solid var(--borde); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--suave); position: relative; background: #fff; }
+    .pc-vista div::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--cies-borde); }
+    .pc-vista div:last-child { background: #eaf4ed; border-color: var(--cies-borde); }
+    .pc-vista div:last-child::before { background: var(--naranja); }
+    .pc-vista strong { display: block; font-size: 19px; color: var(--titulo); margin-top: 4px; }
+    .pc-vista div:last-child strong { color: var(--cies-prof); }
+
+    .pc-barras .fila { display: grid; grid-template-columns: 90px 1fr 60px; gap: 12px; align-items: center; margin-bottom: 10px; font-size: 13.5px; }
+    .pc-barras .fondo { background: #eef2ef; border-radius: 99px; height: 14px; overflow: hidden; }
+    .pc-barras .barra { height: 100%; background: #b4bfb9; border-radius: 99px; }
+    .pc-barras .barra.top { background: linear-gradient(90deg, #6f9b80, var(--cies-dark)); }
+    .pc-barras strong { text-align: right; color: var(--titulo); }
+
+    details.pc-ajustes summary { cursor: pointer; font-weight: 700; color: var(--titulo); font-size: 16px; list-style: none; display: flex; align-items: center; gap: 10px; }
     details.pc-ajustes summary::-webkit-details-marker { display: none; }
-    details.pc-ajustes[open] summary { margin-bottom: 16px; }
-    .pc-param { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 14px; }
-    .pc-param label, .pc-matriz label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
-    .pc-param input, .pc-param select { width: 100%; padding: 9px 10px; margin-bottom: 14px; border: 1px solid var(--borde-input); border-radius: 8px; font-size: 14px; background: var(--bg); }
-    .pc-matriz input { width: 100%; padding: 7px 8px; border: 1px solid var(--borde-input); border-radius: 6px; font-size: 13px; text-align: right; }
+    details.pc-ajustes summary i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--naranja-bg); color: var(--naranja-dark) !important; margin: 0 !important; }
+    details.pc-ajustes summary::after { content: ""; width: 8px; height: 8px; margin: 0 6px 4px auto; border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave); transform: rotate(45deg); transition: transform .2s; }
+    details.pc-ajustes[open] summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
+    details.pc-ajustes[open] summary { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--borde); }
+    .pc-param { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; }
+    .pc-param label, .pc-matriz label { display: block; font-size: 12px; font-weight: 700; color: #3e4a44; margin-bottom: 5px; }
+    .pc-param input, .pc-param select { width: 100%; padding: 10px 12px; margin-bottom: 16px; border: 1.5px solid var(--borde-input); border-radius: 10px; font-size: 14px; background: #fff; }
+    .pc-param input:focus, .pc-param select:focus, .pc-matriz input:focus { outline: none; border-color: var(--cies); box-shadow: 0 0 0 4px var(--foco); }
+    .pc-matriz input { width: 100%; padding: 8px 10px; border: 1.5px solid var(--borde-input); border-radius: 9px; font-size: 13.5px; text-align: right; background: #fff; }
     .pc-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; }
-    .pc-arbol { display: grid; grid-template-columns: 170px 1fr; align-items: center; }
-    .pc-raiz { border: 2px solid var(--titulo); border-radius: 10px; padding: 14px; text-align: center; font-weight: 700; color: var(--titulo); position: relative; margin-right: 22px; font-size: 14px; }
-    .pc-raiz::after { content: ''; position: absolute; left: 100%; top: 50%; width: 22px; border-top: 2px solid var(--borde-input); }
-    .pc-ramas { border-left: 2px solid var(--borde-input); }
-    .pc-rama { display: grid; grid-template-columns: 190px 1fr; align-items: center; position: relative; padding: 8px 0 8px 22px; }
-    .pc-rama::before { content: ''; position: absolute; left: 0; top: 50%; width: 22px; border-top: 2px solid var(--borde-input); }
-    .pc-opcion { border: 2px solid var(--borde-input); border-radius: 10px; padding: 10px; text-align: center; font-weight: 700; }
-    .pc-opcion small { display: block; font-weight: 500; color: var(--suave); }
-    .pc-rama ul { list-style: none; margin: 0 0 0 18px; padding: 0 0 0 14px; border-left: 2px solid var(--borde-input); }
-    .pc-rama li { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 4px 0; max-width: 430px; }
-    .pc-rama li i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
-    .pc-rama.elegida .pc-opcion { border-color: var(--cies); background: var(--cies-bg); }
-    .pc-rama.elegida::before { border-color: var(--cies); border-top-width: 4px; }
+
+    .pc-arbol { display: grid; grid-template-columns: 180px 1fr; align-items: center; padding: 6px 0; }
+    .pc-raiz { border-radius: 14px; padding: 16px 14px; text-align: center; font-weight: 800; color: #fff; position: relative; margin-right: 24px; font-size: 14px;
+               background: linear-gradient(135deg, #5b8f6e, var(--cies-dark)); box-shadow: 0 8px 18px -8px rgba(47,90,64,.55); }
+    .pc-raiz::after { content: ''; position: absolute; left: 100%; top: 50%; width: 24px; border-top: 2px solid var(--cies-borde); }
+    .pc-ramas { border-left: 2px solid var(--cies-borde); }
+    .pc-rama { display: grid; grid-template-columns: 200px 1fr; align-items: center; position: relative; padding: 9px 0 9px 24px; }
+    .pc-rama::before { content: ''; position: absolute; left: 0; top: 50%; width: 24px; border-top: 2px solid var(--cies-borde); }
+    .pc-opcion { border: 1.5px solid var(--borde-input); border-radius: 12px; padding: 11px; text-align: center; font-weight: 800; background: #fff; color: var(--titulo); }
+    .pc-opcion small { display: block; font-weight: 500; color: var(--suave); margin-top: 2px; }
+    .pc-rama ul { list-style: none; margin: 0 0 0 18px; padding: 2px 0 2px 16px; border-left: 2px solid #e6ece8; }
+    .pc-rama li { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; padding: 4px 0; max-width: 440px; color: var(--texto); }
+    .pc-rama li i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
+    .pc-rama.elegida .pc-opcion { border: 2px solid var(--cies); background: #eaf4ed; color: var(--cies-prof); box-shadow: 0 6px 16px -10px rgba(47,90,64,.6); position: relative; }
+    .pc-rama.elegida::before { border-color: var(--cies); border-top-width: 3px; }
+    .pc-rama.elegida ul { border-left-color: var(--cies-borde); }
+    #decision .formulario label { display: block; font-size: 12.5px; font-weight: 700; color: #3e4a44; margin: 0 0 6px; }
+    #decision .formulario select, #decision .formulario input[type=text] { display: block; width: 100%; padding: 11px 12px; margin-bottom: 16px; border: 1.5px solid var(--borde-input); border-radius: 10px; font-size: 14px; background: #fff; font-family: inherit; }
+    #decision .formulario select:focus, #decision .formulario input:focus { outline: none; border-color: var(--cies); box-shadow: 0 0 0 4px var(--foco); }
+    #decision .formulario { background: #f7faf8; border: 1px solid var(--borde); border-radius: 14px; padding: 20px; box-shadow: none; }
+    #decision .formulario .ayuda { font-size: 12.5px; color: var(--suave); display: flex; align-items: center; gap: 6px; }
+    #decision .tabla { align-self: start; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; }
+    #decision .vacio { padding: 34px 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--suave); }
+    #decision .vacio i { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--cies-bg); color: var(--cies); font-size: 18px; }
     @media (max-width: 900px) { .pc-dos, .pc-tres, .pc-arbol, .pc-rama { grid-template-columns: 1fr; } }
 </style>
 @endpush
@@ -85,8 +125,13 @@
     $verHist = array_slice($mesesHist, -36);
 @endphp
 
-<h1>Planificación de camas</h1>
-<p class="sub">Sugerencia de cuántas camas mantener habilitadas en internación, según la ocupación registrada mes a mes.</p>
+<div class="encabezado-pagina">
+    <div class="enc-ico"><i class="fas fa-chart-line"></i></div>
+    <div class="enc-txt">
+        <h1>Planificación de camas</h1>
+        <p class="sub">Sugerencia de cuántas camas mantener habilitadas en internación, según la ocupación registrada mes a mes.</p>
+    </div>
+</div>
 
 @foreach ($r['avisos'] as $aviso)
     <div class="alerta info"><i class="fas fa-circle-info"></i> {{ $aviso }}</div>
@@ -95,6 +140,7 @@
 {{-- Resumen --}}
 <div class="pc-reco">
     <div class="card">
+        <i class="fas fa-bed pc-ico"></i>
         <div class="lbl">Capacidad sugerida</div>
         <div class="num">{{ $camas($sug) }}</div>
         <div class="lbl">
@@ -105,6 +151,7 @@
         </div>
     </div>
     <div class="card naranja">
+        <i class="fas fa-calendar-week pc-ico"></i>
         <div class="lbl">Para los próximos {{ $r['n'] }} {{ $r['n'] === 1 ? 'mes' : 'meses' }}</div>
         <div class="num" style="color: var(--naranja);">{{ $camas($corto) }}</div>
         <div class="lbl">
@@ -116,11 +163,13 @@
         </div>
     </div>
     <div class="card">
+        <i class="fas fa-gauge-high pc-ico"></i>
         <div class="lbl">Ocupación de {{ $r['mesActual'] }}</div>
         <div class="num">{{ $r['historial']['actual'] ? number_format($r['historial']['actual']['ocupacion'], 0) . ' %' : '—' }}</div>
         <div class="lbl">Demanda <strong>{{ strtolower($nivel[$r['e0']]) }}</strong>{{ $param['inicio'] !== 'auto' ? ' (indicada en los ajustes)' : '' }}</div>
     </div>
-    <div class="card">
+    <div class="card naranja">
+        <i class="fas fa-arrow-trend-up pc-ico"></i>
         <div class="lbl">Próximo mes de demanda alta</div>
         <div class="num">≈ {{ max(1, (int) round($mesesPico)) }} {{ round($mesesPico) == 1 ? 'mes' : 'meses' }}</div>
         <div class="lbl">{{ $r['e0'] === 2 ? 'La demanda ya es alta; suele repetirse con esa frecuencia.' : 'Tiempo esperado para preparar personal e insumos.' }}</div>
@@ -135,8 +184,8 @@
         <div class="vacio"><i class="fas fa-bed"></i>Todavía no hay internaciones registradas. La sugerencia usa valores de referencia.</div>
     @else
         <div class="pc-historial">
-            <div class="linea" style="bottom: {{ $param['u2'] * 1.62 }}px;">&nbsp;alta</div>
-            <div class="linea" style="bottom: {{ $param['u1'] * 1.62 }}px;">&nbsp;baja</div>
+            <div class="linea" data-et="alta" style="bottom: {{ $param['u2'] * 1.62 }}px;"></div>
+            <div class="linea" data-et="baja" style="bottom: {{ $param['u1'] * 1.62 }}px;"></div>
             @foreach ($verHist as $m)
                 <div class="col" title="{{ ucfirst($m['mes']) }}: {{ number_format($m['ocupacion'], 1) }} %">
                     <div class="{{ $claseNivel[$m['estado']] }}" style="height: {{ min(100, $m['ocupacion']) }}%;"></div></div>
@@ -327,7 +376,7 @@
             <label>Observación (opcional)</label>
             <input type="text" name="observacion" maxlength="120" placeholder="Presupuesto, personal disponible, criterio clínico…">
             <button type="submit" class="btn principal"><i class="fas fa-check"></i> Registrar decisión</button>
-            <p class="ayuda" style="margin-top: 10px;">Queda en Auditoría con fecha, hora y usuario.</p>
+            <p class="ayuda" style="margin-top: 10px;"><i class="fas fa-clipboard-check"></i> Queda en Auditoría con fecha, hora y usuario.</p>
         </form>
         <div class="tabla">
             <table class="pc-tabla">
@@ -336,7 +385,7 @@
                     @forelse ($decisiones as $d)
                         <tr><td class="nowrap">{{ \Carbon\Carbon::parse($d->FEC_AUD)->format('d/m/Y H:i') }}</td><td>{{ $d->USR_USR }}</td><td>{{ $d->DET_AUD }}</td></tr>
                     @empty
-                        <tr><td colspan="3"><div class="vacio">Aún no hay decisiones registradas.</div></td></tr>
+                        <tr><td colspan="3"><div class="vacio"><i class="fas fa-stamp"></i>Aún no hay decisiones registradas.</div></td></tr>
                     @endforelse
                 </tbody>
             </table>

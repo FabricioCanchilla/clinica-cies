@@ -7,7 +7,7 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #eef5f0, #fbf1e9); color: #0f172a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #dce7df, #e9e2d8); color: #0f172a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
         .caja { background: #fff; border: 1px solid #c9ddd0; border-top: 5px solid #cc783c; border-radius: 16px; padding: 32px; width: 100%; max-width: 440px; box-shadow: 0 10px 30px rgba(76,125,95,.12); }
         .marca { text-align: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
         .marca img { max-width: 220px; height: auto; }

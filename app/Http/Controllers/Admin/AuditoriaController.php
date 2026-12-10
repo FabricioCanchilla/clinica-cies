@@ -42,35 +42,50 @@ class AuditoriaController extends Controller
 
         $nombre = 'auditoria_cies_' . now()->format('Ymd_His') . '.xlsx';
         $ruta   = tempnam(sys_get_temp_dir(), 'aud_');
+        $columnas = ['Código', 'Fecha', 'Usuario', 'Rol', 'Acción', 'Criticidad', 'Dominio',
+            'Entidad', 'Registro', 'Paciente', 'CI paciente', 'Detalle', 'IP', 'Dispositivo'];
+        $fila = fn ($r) => [
+            $r->COD_AUD,
+            \Carbon\Carbon::parse($r->FEC_AUD)->format('d/m/Y H:i:s'),
+            $r->USR_USR,
+            $r->DES_ROL,
+            $r->ACC_AUD,
+            $r->CRI_AUD,
+            $r->DES_DOM,
+            $r->ENT_AUD,
+            $r->REG_AUD,
+            $r->COD_PAC ? trim($r->NOM_PAC . ' ' . $r->APE_PAC) : '',
+            $r->CI_PAC ?? '',
+            $r->DET_AUD,
+            $r->IP_AUD,
+            $r->DIS_AUD,
+        ];
 
-        $writer = new Writer();
-        $writer->openToFile($ruta);
-
-        $writer->addRow(\App\Support\Listado::fila([
-            'Código', 'Fecha', 'Usuario', 'Rol', 'Acción', 'Criticidad', 'Dominio',
-            'Entidad', 'Registro', 'Paciente', 'CI paciente', 'Detalle', 'IP', 'Dispositivo',
-        ]));
-
-        foreach ($query->cursor() as $r) {
-            $writer->addRow(\App\Support\Listado::fila([
-                $r->COD_AUD,
-                \Carbon\Carbon::parse($r->FEC_AUD)->format('d/m/Y H:i:s'),
-                $r->USR_USR,
-                $r->DES_ROL,
-                $r->ACC_AUD,
-                $r->CRI_AUD,
-                $r->DES_DOM,
-                $r->ENT_AUD,
-                $r->REG_AUD,
-                $r->COD_PAC ? trim($r->NOM_PAC . ' ' . $r->APE_PAC) : '',
-                $r->CI_PAC ?? '',
-                $r->DET_AUD,
-                $r->IP_AUD,
-                $r->DIS_AUD,
-            ]));
+        try {
+            // Excel con el formato institucional (título, filtros, encabezado verde con filtro, filas alternadas)
+            $writer = new Writer();
+            $writer->openToFile($ruta);
+            $filas = (function () use ($query, $fila) {
+                foreach ($query->cursor() as $r) {
+                    yield $fila($r);
+                }
+            })();
+            \App\Support\Listado::hojaConFormato($writer, 'Auditoría', 'Clínica CIES · Auditoría del sistema',
+                [\App\Support\Listado::lineaGenerado(), 'Filtros: ' . (implode(', ', $this->resumenFiltros($f, $dominios, $roles)) ?: 'ninguno')],
+                $columnas, $filas, [12, 18, 14, 16, 20, 11, 20, 16, 14, 26, 12, 55, 15, 26]);
+            $writer->close();
+        } catch (\Throwable $e) {
+            // Si el formato falla, se entrega el Excel simple de siempre
+            \Illuminate\Support\Facades\Log::channel('cies')->warning('Excel de auditoría con formato no disponible: ' . $e->getMessage());
+            $ruta   = tempnam(sys_get_temp_dir(), 'aud_');
+            $writer = new Writer();
+            $writer->openToFile($ruta);
+            $writer->addRow(\App\Support\Listado::fila($columnas));
+            foreach ($query->cursor() as $r) {
+                $writer->addRow(\App\Support\Listado::fila($fila($r)));
+            }
+            $writer->close();
         }
-
-        $writer->close();
 
         return response()->download($ruta, $nombre, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

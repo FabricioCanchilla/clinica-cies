@@ -6,6 +6,8 @@
 
 @csrf
 
+<div class="seccion-form">
+<div class="seccion-tit"><span class="n">1</span><span><b>Datos personales</b></span></div>
 <div class="fila">
     <div>
         <label for="ci">Cédula de identidad</label>
@@ -45,10 +47,13 @@
     <div>
         <label for="nacimiento">Fecha de nacimiento</label>
         <input type="date" id="nacimiento" name="nacimiento" value="{{ $v('nacimiento', 'FECNAC_EMP') }}"
-               max="{{ now()->subYears(18)->format('Y-m-d') }}" style="color-scheme: dark;" required>
+               max="{{ now()->subYears(18)->format('Y-m-d') }}" required>
     </div>
 </div>
+</div>
 
+<div class="seccion-form">
+<div class="seccion-tit"><span class="n">2</span><span><b>Contacto</b></span></div>
 <div class="fila">
     <div>
         <label for="telefono">Teléfono (8 dígitos)</label>
@@ -63,12 +68,16 @@
 
 <label for="direccion">Dirección</label>
 <input type="text" id="direccion" name="direccion" value="{{ $v('direccion', 'DIR_EMP') }}" maxlength="100" required>
+</div>
+
+<div class="seccion-form">
+<div class="seccion-tit"><span class="n">3</span><span><b>Datos laborales</b></span></div>
 
 <div class="fila">
     <div>
         <label for="ingreso">Fecha de ingreso</label>
         <input type="date" id="ingreso" name="ingreso" value="{{ $v('ingreso', 'FECING_EMP') }}"
-               max="{{ now()->format('Y-m-d') }}" style="color-scheme: dark;" required>
+               max="{{ now()->format('Y-m-d') }}" required>
     </div>
     <div>
         <label for="turno">Turno</label>
@@ -106,6 +115,7 @@
             </select>
         </div>
     </div>
+</div>
 </div>
 
 <script>

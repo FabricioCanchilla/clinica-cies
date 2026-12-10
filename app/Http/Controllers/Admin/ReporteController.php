@@ -119,6 +119,79 @@ class ReporteController extends Controller
             . ($f['medico'] !== '' ? ", médico {$f['medico']}" : ''));
 
         $ruta = tempnam(sys_get_temp_dir(), 'rep_');
+        try {
+            $this->excelConFormato($ruta, $f, $d);
+        } catch (\Throwable $e) {
+            // Si el formato falla, se entrega el Excel simple de siempre
+            \Illuminate\Support\Facades\Log::channel('cies')->warning('Excel del reporte con formato no disponible: ' . $e->getMessage());
+            $ruta = tempnam(sys_get_temp_dir(), 'rep_');
+            $this->excelSimple($ruta, $f, $d);
+        }
+
+        return response()->download($ruta, 'reporte_atenciones_' . now()->format('Ymd_His') . '.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /** Excel del reporte con el formato institucional: una hoja por tabla, título, periodo y encabezados verdes con filtro. */
+    private function excelConFormato(string $ruta, array $f, array $d): void
+    {
+        $L = \App\Support\Listado::class;
+        $info = ['Periodo: ' . $f['etiqueta']
+            . ($f['especialidad'] !== '' ? ' · especialidad ' . $f['especialidad'] : '')
+            . ($f['medico'] !== '' ? ' · médico ' . $f['medico'] : ''), $L::lineaGenerado()];
+        $titulo = fn ($t) => 'Reporte de atenciones · ' . $t;
+
+        $w = new Writer();
+        $w->openToFile($ruta);
+
+        $L::hojaConFormato($w, 'Resumen', $titulo('Resumen'), $info, ['Indicador', 'Valor'], [
+            ['Citas agendadas', $d['kpi']['agendadas']],
+            ['Atenciones (visitas)', $d['kpi']['atendidas']],
+            ['Pacientes atendidos', $d['kpi']['pacientes']],
+            ['Pacientes nuevos', $d['kpi']['nuevos']],
+            ['Inasistencias', $d['kpi']['noAsistio']],
+            ['Cancelaciones', $d['kpi']['canceladas']],
+            ['Asistencia (%)', $d['kpi']['asistencia']],
+            ['Ingresos (Bs)', $d['kpi']['ingresos']],
+        ]);
+
+        $w->addNewSheetAndMakeItCurrent();
+        $L::hojaConFormato($w, 'Por especialidad', $titulo('Por especialidad'), $info,
+            ['Especialidad', 'Atenciones', 'Pacientes distintos', 'Inasistencias', 'Citas agendadas', 'Ingresos (Bs)'],
+            collect($d['porEspecialidad'])->map(fn ($r) => [$r->DES_ESP, $r->ATENDIDAS, $r->PACIENTES, $r->INASISTENCIAS, (int) $r->AGENDADAS, $r->INGRESOS])->all());
+
+        $w->addNewSheetAndMakeItCurrent();
+        $L::hojaConFormato($w, 'Por médico', $titulo('Por médico'), $info,
+            ['Médico', 'Especialidad', 'Atenciones', 'Pacientes distintos', 'Inasistencias', 'Cancelaciones', 'Citas agendadas'],
+            collect($d['porMedico'])->map(fn ($r) => [$r->NOMBRE, $r->DES_ESP, $r->ATENDIDAS, $r->PACIENTES, $r->INASISTENCIAS, $r->CANCELADAS, $r->AGENDADAS])->all());
+
+        $w->addNewSheetAndMakeItCurrent();
+        $L::hojaConFormato($w, 'Especialidad por mes', $titulo('Atenciones por especialidad y mes'), $info,
+            array_merge(['Especialidad'], $d['espPorMes']['etiquetas']),
+            collect($d['espPorMes']['series'])->map(fn ($valores, $esp) => array_merge([$esp], $valores))->values()->all());
+
+        $w->addNewSheetAndMakeItCurrent();
+        $L::hojaConFormato($w, 'Más frecuentada por mes', $titulo('Especialidad más frecuentada por mes'), $info,
+            ['Mes', 'Especialidad más frecuentada', 'Atenciones', '% del mes', 'Segunda'],
+            collect($d['espPorMes']['ganadoras'])->map(fn ($g) => [$g['mes'], $g['especialidad'], $g['atenciones'], $g['porcentaje'], $g['segunda']])->all());
+
+        $w->addNewSheetAndMakeItCurrent();
+        $L::hojaConFormato($w, 'Pacientes frecuentes', $titulo('Pacientes frecuentes'), $info,
+            ['Código', 'Paciente', 'CI', 'Edad', 'Visitas', 'Especialidades', 'Más visita', 'Última visita'],
+            collect($d['topPacientes'])->map(fn ($p) => [$p->COD_PAC, "{$p->NOM_PAC} {$p->APE_PAC}", $p->CI_PAC, $p->EDAD, $p->VISITAS,
+                (int) $p->ESPECIALIDADES, $p->FAVORITA, Carbon::parse($p->ULTIMA)->format('d/m/Y')])->all());
+
+        $w->addNewSheetAndMakeItCurrent();
+        $L::hojaConFormato($w, 'Evolución', $titulo('Evolución'), $info, ['Periodo', 'Atenciones', 'Citas agendadas'],
+            collect($d['serie']['etiquetas'])->map(fn ($e, $i) => [$e, $d['serie']['atendidas'][$i], $d['serie']['agendadas'][$i]])->all());
+
+        $w->close();
+    }
+
+    /** Excel simple (respaldo si el formato no se puede aplicar). */
+    private function excelSimple(string $ruta, array $f, array $d): void
+    {
         $w = new Writer();
         $w->openToFile($ruta);
 
@@ -178,9 +251,5 @@ class ReporteController extends Controller
         }
 
         $w->close();
-
-        return response()->download($ruta, 'reporte_atenciones_' . now()->format('Ymd_His') . '.xlsx', [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ])->deleteFileAfterSend(true);
     }
 }

@@ -1,10 +1,13 @@
 {{-- Estilos del portal público (portada y páginas institucionales) --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
         body {
-            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-            background: #f8fafc;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: #e3ebe5;
             color: #1e293b;
             min-height: 100vh;
             display: flex;
@@ -273,7 +276,7 @@
     <style>
         /* ----- Páginas públicas (Nosotros, Servicios, Investigación, Ubicación, Contacto) ----- */
         .nav-links a.activo { color: var(--cies-green); }
-        .pagina-hero { background: linear-gradient(120deg, #eef5f0, #fff 60%); border-bottom: 1px solid #e2e8f0; padding: 54px 24px 40px; }
+        .pagina-hero { background: linear-gradient(120deg, #d3e2d8, #e3ebe5 60%); border-bottom: 1px solid #cad6ce; padding: 54px 24px 40px; }
         .pagina-hero > div { max-width: 1200px; margin: 0 auto; }
         .pagina-hero h1 { font-size: 38px; font-weight: 800; color: #0f172a; margin: 8px 0 10px; }
         .pagina-hero p { color: #475569; font-size: 17px; max-width: 760px; line-height: 1.6; }
@@ -286,7 +289,7 @@
         .bloque { max-width: 1200px; margin: 0 auto; padding: 48px 24px; }
         .bloque h2 { font-size: 26px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
         .bloque > p.lead { color: #64748b; margin-bottom: 26px; max-width: 760px; line-height: 1.6; }
-        .bloque.gris { max-width: none; background: #f1f5f9; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+        .bloque.gris { max-width: none; background: #d8e2db; border-top: 1px solid #cad6ce; border-bottom: 1px solid #cad6ce; }
         .bloque.gris > * { max-width: 1152px; margin-left: auto; margin-right: auto; }
         .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
         .tarjeta { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
@@ -335,4 +338,41 @@
         .aviso-acceso { background: #fbf1e9; border: 1px solid #f1d3bd; color: #7a4219; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
         @media (max-width: 1024px) { .nav-links { display: none; } }
         @media (max-width: 640px) { .pagina-hero h1 { font-size: 28px; } .barra-h .et { width: 50%; } .header-actions .emergency-contact { display: none; } }
+    </style>
+
+    <style>
+        /* ----- Acabado visual unificado del portal (cabecera, botones flotantes y pie) ----- */
+        .header { padding: 14px 40px; border-bottom: 1px solid #E1E8E3; }
+        .logo-img { height: 56px; }
+        .nav-links { gap: 6px; }
+        .nav-links a { position: relative; display: block; padding: 10px 12px; font-size: 15px; color: #55625B; }
+        .nav-links a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 2px; background: #CC783C; transform: scaleX(0); transition: transform .2s; }
+        .nav-links a:hover::after, .nav-links a.activo::after { transform: scaleX(1); }
+        .nav-links a.activo { color: #2F5A40; font-weight: 600; }
+        .header-actions { gap: 12px; }
+        .emergency-contact { padding-right: 16px; margin-right: 4px; border-right: 1px solid #E1E8E3; line-height: 1.25; }
+        .emergency-label { font-size: 13px; color: #C62F2F; }
+        .emergency-number { font-size: 17px; font-weight: 800; color: #1F2A24; }
+        .btn-login-nav, .btn-appointment { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 9px; font-size: 14px; font-weight: 700;
+            font-family: inherit; border: 2px solid transparent; transition: background .2s, box-shadow .2s, transform .15s; }
+        .btn-login-nav { background: #24402F; border-color: #14261B; color: #fff; box-shadow: 0 6px 16px rgba(36,64,47,.30); }
+        .btn-login-nav:hover { background: #1B3324; transform: translateY(-1px); }
+        .btn-appointment { background: #CC783C; border-color: #B4652E; color: #fff; box-shadow: 0 6px 16px rgba(204,120,60,.30); }
+        .btn-appointment:hover { background: #B4652E; transform: translateY(-1px); }
+
+        .flotantes { position: fixed; right: 22px; bottom: 22px; z-index: 150; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; transition: opacity .2s; }
+        .flot { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; text-decoration: none;
+            box-shadow: 0 8px 22px rgba(20,32,26,.18); transition: transform .15s; }
+        .flot:hover { transform: translateY(-2px); }
+        .flot-emergencia { background: #D64545; color: #fff; }
+        .flot-whatsapp, .flot-ubicacion { width: 50px; height: 50px; padding: 0; justify-content: center; font-size: 20px; border-radius: 50%; }
+        .flot-whatsapp { background: #1FA855; color: #fff; }
+        .flot-ubicacion { background: #fff; color: #2F5A40; border: 2px solid #C9DDD0; }
+
+        footer { background: #1E3527; color: #C9DDD0; border-top: 3px solid #CC783C; }
+        .footer-content a { color: #C9DDD0; }
+        .footer-bottom { border-top-color: rgba(255,255,255,.12); color: #9DB5A6; }
+
+        @media (max-width: 1380px) { .header-actions .emergency-contact { display: none; } .header { padding: 14px 24px; } }
+        @media (max-width: 1180px) { .nav-links a { padding: 8px 8px; font-size: 14px; } }
     </style>

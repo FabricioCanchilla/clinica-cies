@@ -1,14 +1,14 @@
 {{-- RF002 / RNF010: botón de emergencia siempre visible + pie del portal público --}}
 @php $c = config('clinica'); @endphp
-<div style="position:fixed; right:18px; bottom:18px; z-index:150; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
-    <a href="tel:{{ $c['clinica_la_paz']['tel_link'] }}" style="background:#dc2626; color:#fff; padding:12px 18px; border-radius:999px; font-weight:700; font-size:14px; text-decoration:none; box-shadow:0 8px 20px rgba(220,38,38,.35);">
-        <i class="fas fa-ambulance"></i> Emergencias 24 h: (2) 2485111
+<div class="flotantes">
+    <a href="tel:{{ $c['clinica_la_paz']['tel_link'] }}" class="flot flot-emergencia">
+        <i class="fas fa-truck-medical"></i> Emergencias 24 h: (2) 2485111
     </a>
-    <a href="{{ $c['whatsapp_link'] }}" target="_blank" rel="noopener" style="background:#16a34a; color:#fff; padding:8px 14px; border-radius:999px; font-weight:600; font-size:12px; text-decoration:none;">
-        <i class="fab fa-whatsapp"></i> WhatsApp {{ $c['whatsapp'] }}
+    <a href="{{ $c['whatsapp_link'] }}" target="_blank" rel="noopener" class="flot flot-whatsapp" title="WhatsApp {{ $c['whatsapp'] }}" aria-label="WhatsApp {{ $c['whatsapp'] }}">
+        <i class="fab fa-whatsapp"></i>
     </a>
-    <a href="{{ route('publico.ubicacion') }}" style="background:#fff; color:#dc2626; border:1px solid #fecaca; padding:8px 14px; border-radius:999px; font-weight:600; font-size:12px; text-decoration:none;">
-        <i class="fas fa-map-marker-alt"></i> Cómo llegar
+    <a href="{{ route('publico.ubicacion') }}" class="flot flot-ubicacion" title="Cómo llegar" aria-label="Cómo llegar">
+        <i class="fas fa-location-dot"></i>
     </a>
 </div>
 
