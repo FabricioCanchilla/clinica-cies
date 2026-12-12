@@ -344,53 +344,55 @@
             <p style="font-size: 13px; color: #64748b; margin-bottom: 20px;">Regístrate para gestionar tus citas médicas. Tu usuario será tu número de CI.</p>
 
             @if ($rerr->any())
-                <div class="error-box">{{ $rerr->first() }}</div>
+                <div class="error-box">{{ $rerr->count() > 1 ? 'Revisa los campos marcados en rojo.' : $rerr->first() }}</div>
             @endif
 
-            <form method="POST" action="{{ route('register') }}">
+            <form method="POST" action="{{ route('register') }}" id="formRegistro" novalidate autocomplete="off">
                 @csrf
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0 14px;">
                     <div><label>Número de CI</label>
-                        <input type="text" name="ci" value="{{ old('ci') }}" required maxlength="10" inputmode="numeric" placeholder="Ej. 1234567"></div>
+                        <input type="text" name="ci" value="{{ old('ci') }}" required minlength="5" maxlength="10" pattern="[0-9]{5,10}" inputmode="numeric" autocomplete="off" placeholder="Ej. 1234567" @class(['reg-mal' => $rerr->has('ci')])>@error('ci', 'registro')<small class="reg-err">{{ $message }}</small>@enderror</div>
                     <div><label>Fecha de nacimiento</label>
-                        <input type="date" name="fecnac" value="{{ old('fecnac') }}" required max="{{ now()->subDay()->toDateString() }}"></div>
+                        <input type="date" name="fecnac" value="{{ old('fecnac') }}" required min="{{ now()->subYears(120)->toDateString() }}" max="{{ now()->subDay()->toDateString() }}" autocomplete="bday" @class(['reg-mal' => $rerr->has('fecnac')])>@error('fecnac', 'registro')<small class="reg-err">{{ $message }}</small>@enderror</div>
                     <div><label>Nombres</label>
-                        <input type="text" name="nombres" value="{{ old('nombres') }}" required maxlength="40" placeholder="Ej. Juan Carlos"></div>
+                        <input type="text" name="nombres" value="{{ old('nombres') }}" required minlength="2" maxlength="40" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,40}" autocomplete="given-name" placeholder="Ej. Juan Carlos" @class(['reg-mal' => $rerr->has('nombres')])>@error('nombres', 'registro')<small class="reg-err">{{ $message }}</small>@enderror</div>
                     <div><label>Apellidos</label>
-                        <input type="text" name="apellidos" value="{{ old('apellidos') }}" required maxlength="40" placeholder="Ej. Pérez Mamani"></div>
+                        <input type="text" name="apellidos" value="{{ old('apellidos') }}" required minlength="2" maxlength="40" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,40}" autocomplete="family-name" placeholder="Ej. Pérez Mamani" @class(['reg-mal' => $rerr->has('apellidos')])>@error('apellidos', 'registro')<small class="reg-err">{{ $message }}</small>@enderror</div>
                     <div><label>Sexo</label>
-                        <select name="sexo" required class="reg-select">
+                        <select name="sexo" required @class(['reg-select', 'reg-mal' => $rerr->has('sexo')])>
                             <option value="">Selecciona</option>
                             <option value="F" @selected(old('sexo')==='F')>Femenino</option>
                             <option value="M" @selected(old('sexo')==='M')>Masculino</option>
-                        </select></div>
+                        </select>@error('sexo', 'registro')<small class="reg-err">{{ $message }}</small>@enderror</div>
                     <div><label>Estado civil</label>
-                        <select name="estciv" required class="reg-select">
+                        <select name="estciv" required @class(['reg-select', 'reg-mal' => $rerr->has('estciv')])>
                             <option value="">Selecciona</option>
                             @foreach (['Soltero','Casado','Divorciado','Viudo','Concubino'] as $ec)
                                 <option value="{{ $ec }}" @selected(old('estciv')===$ec)>{{ $ec }}</option>
                             @endforeach
-                        </select></div>
+                        </select>@error('estciv', 'registro')<small class="reg-err">{{ $message }}</small>@enderror</div>
                     <div><label>Teléfono / celular</label>
-                        <input type="text" name="telefono" value="{{ old('telefono') }}" required maxlength="8" inputmode="numeric" placeholder="Ej. 71234567"></div>
+                        <input type="text" name="telefono" value="{{ old('telefono') }}" required minlength="7" maxlength="8" pattern="[67][0-9]{7}|[234][0-9]{6}" inputmode="numeric" autocomplete="tel-national" placeholder="Ej. 71234567" @class(['reg-mal' => $rerr->has('telefono')])>@error('telefono', 'registro')<small class="reg-err">{{ $message }}</small>@enderror</div>
                     <div><label>Correo electrónico</label>
-                        <input type="email" name="correo" value="{{ old('correo') }}" required maxlength="60" placeholder="correo@ejemplo.com"></div>
+                        <input type="email" name="correo" value="{{ old('correo') }}" required maxlength="60" autocomplete="email" placeholder="correo@ejemplo.com" @class(['reg-mal' => $rerr->has('correo')])>@error('correo', 'registro')<small class="reg-err">{{ $message }}</small>@enderror</div>
                     <div style="grid-column: 1 / -1;"><label>Dirección</label>
-                        <input type="text" name="direccion" value="{{ old('direccion') }}" required maxlength="100" placeholder="Zona, calle y número"></div>
+                        <input type="text" name="direccion" value="{{ old('direccion') }}" required minlength="5" maxlength="100" autocomplete="street-address" placeholder="Zona, calle y número" @class(['reg-mal' => $rerr->has('direccion')])>@error('direccion', 'registro')<small class="reg-err">{{ $message }}</small>@enderror</div>
                     <div><label>Contraseña</label>
-                        <input type="password" name="clave" required minlength="8" placeholder="Mínimo 8 caracteres"></div>
+                        <input type="password" name="clave" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Mínimo 8 caracteres" @class(['reg-mal' => $rerr->has('clave')])>@error('clave', 'registro')<small class="reg-err">{{ $message }}</small>@enderror<small class="reg-ayuda">Al menos 8 caracteres, con letras y números.</small></div>
                     <div><label>Confirmar contraseña</label>
-                        <input type="password" name="clave_confirmation" required minlength="8" placeholder="••••••••"></div>
+                        <input type="password" name="clave_confirmation" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="••••••••"></div>
                 </div>
 
                 <div style="display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; font-size: 12px; color: #475569;">
                     <input type="checkbox" name="privacidad" value="1" required style="width:auto; margin-top:2px;" @checked(old('privacidad'))>
                     <span>Acepto el <a href="#" onclick="openPrivacyModal(); return false;" style="color: var(--cies-green); font-weight:600;">Aviso de Privacidad</a> y autorizo el tratamiento confidencial de mis datos de salud.</span>
                 </div>
+                @error('privacidad', 'registro')<small class="reg-err">{{ $message }}</small>@enderror
                 <div style="display: flex; gap: 8px; align-items: flex-start; margin-bottom: 16px; font-size: 12px; color: #475569;">
                     <input type="checkbox" name="terminos" value="1" required style="width:auto; margin-top:2px;" @checked(old('terminos'))>
                     <span>Acepto los <a href="#" onclick="openPrivacyModal(); return false;" style="color: var(--cies-green); font-weight:600;">Términos y Condiciones de Uso</a>.</span>
                 </div>
+                @error('terminos', 'registro')<small class="reg-err">{{ $message }}</small>@enderror
 
                 <button type="submit" class="btn-submit-main">Registrar Paciente</button>
             </form>
@@ -449,6 +451,80 @@
             openLoginModal();
         @endif
     </script>
+    <style>
+        #registerModal .reg-err { display: block; color: #b42318; font-size: 12px; font-weight: 600; margin: -10px 0 12px; line-height: 1.35; }
+        #registerModal .reg-ayuda { display: block; color: #64748b; font-size: 11.5px; margin: -10px 0 12px; }
+        #registerModal .reg-err:not([style*="none"]) + .reg-ayuda { display: none; }
+        #registerModal input.reg-mal, #registerModal select.reg-mal { border-color: #d92d20 !important; background: #fff6f5 !important; box-shadow: 0 0 0 3px rgba(217,45,32,.12) !important; }
+        #registerModal input.reg-bien, #registerModal select.reg-bien { border-color: #4c7d5f !important; }
+    </style>
+    <script>
+    // Validación del registro en el navegador (la validación definitiva la hace el servidor en RegistroController)
+    (function () {
+        const f = document.getElementById('formRegistro');
+        if (!f) return;
+        const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+        const letras = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/;
+        const reglas = {
+            ci:        v => !v ? 'Escribe tu número de CI.' : (!/^[0-9]{5,10}$/.test(v) ? 'El CI debe tener solo números, entre 5 y 10 dígitos.' : ''),
+            fecnac:    v => {
+                if (!v) return 'Indica tu fecha de nacimiento.';
+                const d = new Date(v + 'T00:00:00'), min = new Date(hoy); min.setFullYear(min.getFullYear() - 120);
+                if (isNaN(d)) return 'La fecha de nacimiento no es válida.';
+                if (d >= hoy) return 'La fecha de nacimiento debe ser anterior a hoy.';
+                return d <= min ? 'La fecha de nacimiento no es válida (más de 120 años).' : '';
+            },
+            nombres:   v => !v ? 'Escribe tus nombres.' : (v.length < 2 ? 'Los nombres deben tener al menos 2 letras.' : (!letras.test(v) ? 'Los nombres solo pueden tener letras y espacios (sin puntos, comas ni números).' : '')),
+            apellidos: v => !v ? 'Escribe tus apellidos.' : (v.length < 2 ? 'Los apellidos deben tener al menos 2 letras.' : (!letras.test(v) ? 'Los apellidos solo pueden tener letras y espacios (sin puntos, comas ni números).' : '')),
+            sexo:      v => !v ? 'Selecciona el sexo.' : '',
+            estciv:    v => !v ? 'Selecciona el estado civil.' : '',
+            telefono:  v => !v ? 'Escribe tu teléfono o celular.' : (!/^([67][0-9]{7}|[234][0-9]{6})$/.test(v) ? 'Celular de 8 dígitos (empieza en 6 o 7) o teléfono fijo de 7 dígitos (empieza en 2, 3 o 4).' : ''),
+            correo:    v => !v ? 'Escribe tu correo electrónico.' : (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'El correo no es válido (ejemplo: nombre@correo.com).' : ''),
+            direccion: v => !v ? 'Escribe tu dirección.' : (v.length < 5 ? 'La dirección debe tener al menos 5 caracteres.' : (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(v) ? 'La dirección debe incluir el nombre de la zona o la calle.' : '')),
+            clave:     v => {
+                if (!v) return 'Escribe una contraseña.';
+                if (v.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
+                if (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(v)) return 'La contraseña debe tener al menos una letra.';
+                if (!/[0-9]/.test(v)) return 'La contraseña debe tener al menos un número.';
+                return v === f.ci.value.trim() ? 'La contraseña no puede ser igual a tu CI.' : '';
+            },
+            clave_confirmation: v => !v ? 'Repite la contraseña.' : (v !== f.clave.value ? 'La confirmación no coincide con la contraseña.' : ''),
+            privacidad: (v, el) => el.checked ? '' : 'Debes aceptar el aviso de privacidad.',
+            terminos:   (v, el) => el.checked ? '' : 'Debes aceptar los términos de uso.',
+        };
+        function marcar(nombre) {
+            const el = f.elements[nombre]; if (!el) return true;
+            const msg = reglas[nombre]((el.value || '').trim(), el);
+            const caja = el.type === 'checkbox' ? el.parentElement : el;
+            let s = caja.nextElementSibling;
+            if (!s || !s.classList.contains('reg-err')) {
+                s = document.createElement('small'); s.className = 'reg-err'; caja.after(s);
+            }
+            s.textContent = msg; s.style.display = msg ? '' : 'none';
+            if (el.type !== 'checkbox') { el.classList.toggle('reg-mal', !!msg); el.classList.toggle('reg-bien', !msg); }
+            return !msg;
+        }
+        // Solo números en CI y teléfono
+        ['ci', 'telefono'].forEach(n => f.elements[n].addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); }));
+        // Nombres y apellidos: solo letras y espacios (se quitan puntos, comas, números y otros signos al escribir o pegar)
+        ['nombres', 'apellidos'].forEach(n => f.elements[n].addEventListener('input', e => { e.target.value = e.target.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, ''); }));
+        Object.keys(reglas).forEach(n => {
+            const el = f.elements[n]; if (!el) return;
+            const tocado = () => el.dataset.tocado = '1';
+            el.addEventListener('blur', () => { tocado(); marcar(n); });
+            el.addEventListener('change', () => { tocado(); marcar(n); });
+            el.addEventListener('input', () => { if (el.dataset.tocado) marcar(n); if (n === 'clave' && f.clave_confirmation.dataset.tocado) marcar('clave_confirmation'); });
+        });
+        f.addEventListener('submit', e => {
+            const malos = Object.keys(reglas).filter(n => !marcar(n));
+            if (malos.length) {
+                e.preventDefault();
+                const el = f.elements[malos[0]]; el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    })();
+    </script>
+
     <script>
     // Portada: pantalla desplegable "Conoce CIES". Solo interfaz (no envía datos ni cambia rutas).
     // Sin JavaScript, los enlaces con data-explorar llevan a su página normal (Servicios, Nosotros, etc.).
